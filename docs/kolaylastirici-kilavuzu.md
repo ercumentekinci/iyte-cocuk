@@ -33,9 +33,11 @@ Telefon "Bağlantı kurulamadı" diyorsa ağ, cihazların birbirini görmesini e
 
 Her çocuk için aynı üç adım izlenir; sıranın hep aynı olması öngörülebilirlik sağlar.
 
-1. **Seç ve boyla (5–10 dk).** Çocuk bir şablon seçer ya da boş sayfaya kendi canlısını çizer.
+1. **Seç ve boya (5–10 dk).** Çocuk bir şablon seçer ya da boş sayfaya kendi canlısını çizer.
    Şablon seçmek de ayrıntılı çizmek de aynı şekilde değerlidir; "daha güzel yap" diye yönlendirmeye
-   gerek yoktur.
+   gerek yoktur. Kâğıdı verirken tek cümleyle söyleyin: **çizim ve boyama mavi kesik çizginin
+   içinde kalsın.** Çizginin dışına, özellikle köşelerdeki siyah karelere taşan boya telefonun
+   sayfayı bulmasını engeller.
 2. **Çek ve canlandır (1 dk).** Kağıt masaya konur. Telefonla dört siyah kare görünüm içine alınır;
    ekran "**Hazır!** Düğmeye basın" deyince büyük düğmeye basılır. Bir saniye içinde canlı kâğıdın
    üzerinde kıpırdamaya başlar.

@@ -20,6 +20,13 @@ export function renderPage(canvas, { img = null, name = '', code = 0, pxPerMm = 
     const d = LAYOUT.draw;
     ctx.drawImage(img, d.u0 * W, d.v0 * H, (d.u1 - d.u0) * W, (d.v1 - d.v0) * H);
   }
+  // Basılı güvenli alan çerçevesi (templates.html ile aynı)
+  const f = LAYOUT.frame;
+  ctx.strokeStyle = '#3b8fd4';
+  ctx.lineWidth = 0.7 * pxPerMm;
+  ctx.setLineDash([4 * pxPerMm, 3 * pxPerMm]);
+  ctx.strokeRect(f.u0 * W, f.v0 * H, (f.u1 - f.u0) * W, (f.v1 - f.v0) * H);
+  ctx.setLineDash([]);
   ctx.fillStyle = '#000';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';

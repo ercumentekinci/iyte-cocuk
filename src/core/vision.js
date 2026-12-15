@@ -512,6 +512,23 @@ export function extractCreature(page, opts = {}) {
     }
   }
 
+  // 3b) Basılı güvenli alan çerçevesi canlının parçası değildir: çizginin iki yanındaki bant
+  // mürekkep sayılmaz. Yoksa kapalı çerçeve kağıdın içeri taşmasını keser, içi canlı sanılır.
+  const f = LAYOUT.frame;
+  if (f) {
+    const clearInk = (u0, v0, u1, v1) => {
+      const xa = Math.max(0, Math.floor(u0 * W));
+      const xb = Math.min(W, Math.ceil(u1 * W));
+      const ya = Math.max(0, Math.floor(v0 * H));
+      const yb = Math.min(H, Math.ceil(v1 * H));
+      for (let y = ya; y < yb; y++) ink.fill(0, y * W + xa, y * W + Math.max(xa, xb));
+    };
+    clearInk(f.u0 - f.bandU, f.v0 - f.bandV, f.u0 + f.bandU, f.v1 + f.bandV);
+    clearInk(f.u1 - f.bandU, f.v0 - f.bandV, f.u1 + f.bandU, f.v1 + f.bandV);
+    clearInk(f.u0 - f.bandU, f.v0 - f.bandV, f.u1 + f.bandU, f.v0 + f.bandV);
+    clearInk(f.u0 - f.bandU, f.v1 - f.bandV, f.u1 + f.bandU, f.v1 + f.bandV);
+  }
+
   // 4) Çizgideki küçük boşlukları kapat
   const closed = closeR > 0 ? erode(dilate(ink, W, H, closeR), W, H, closeR) : ink;
 

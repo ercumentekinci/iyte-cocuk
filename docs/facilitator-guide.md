@@ -35,6 +35,9 @@ Every child follows the same three steps, always in the same order. Predictabili
 
 1. **Pick and color (5–10 min).** The child picks a template or draws a creature on the free sheet.
    Choosing a template is just as valid as drawing in detail; no need to push for "better".
+   When handing out the sheet, say one sentence: **drawing and coloring stay inside the dashed blue
+   line.** Color that spills past it, especially onto the black corner squares, stops the phone
+   from finding the sheet.
 2. **Capture and bring to life (1 min).** Place the sheet on the table. Frame the four black squares
    with the phone; when it says "**Hazır!**" (Ready), press the big button. Within a second the
    creature starts moving on top of the paper.

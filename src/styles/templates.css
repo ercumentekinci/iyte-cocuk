@@ -83,6 +83,32 @@ main {
   color: #000;
 }
 
+/* Güvenli alan çerçevesi ve hatırlatması (pagelayout.js LAYOUT.frame, LAYOUT.frameNote) */
+.frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.frame rect {
+  fill: none;
+  stroke: #3b8fd4;
+  stroke-width: 0.7;
+  stroke-dasharray: 4 3;
+}
+
+.frame-note {
+  position: absolute;
+  left: 0;
+  right: 0;
+  transform: translateY(-50%);
+  text-align: center;
+  font-size: 3.4mm;
+  color: #3b8fd4;
+}
+
 .code {
   position: absolute;
   left: 0;

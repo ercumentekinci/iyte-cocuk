@@ -15,7 +15,7 @@
   <main id="sheets"></main>
   <script type="module">
     import { creatures } from './src/themes/ocean/templates.js';
-    import { SHEET, LAYOUT, codeBits, FREE_CODE } from './src/core/pagelayout.js';
+    import { SHEET, CONTENT, LAYOUT, codeBits, FREE_CODE } from './src/core/pagelayout.js';
 
     const mm = (v) => `${v}mm`;
     const pct = (v) => `${(v * 100).toFixed(3)}%`;
@@ -54,6 +54,19 @@
         img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
         content.appendChild(img);
       }
+      // Güvenli alan: çocuklar çizerken ve boyarken bu kesik çizginin içinde kalır
+      const f = LAYOUT.frame;
+      const fw = CONTENT.widthMM;
+      const fh = CONTENT.heightMM;
+      content.insertAdjacentHTML(
+        'beforeend',
+        `<svg class="frame" viewBox="0 0 ${fw} ${fh}" aria-hidden="true"><rect x="${f.u0 * fw}" y="${f.v0 * fh}" width="${(f.u1 - f.u0) * fw}" height="${(f.v1 - f.v0) * fh}" rx="3"/></svg>`
+      );
+      const note = document.createElement('div');
+      note.className = 'frame-note';
+      note.style.top = pct(LAYOUT.frameNote.vCenter);
+      note.textContent = 'Çizim ve boyama kesik çizginin içinde kalsın, siyah karelere dokunma';
+      content.appendChild(note);
       const title = document.createElement('div');
       title.className = 'name';
       title.style.top = pct(LAYOUT.name.vCenter);

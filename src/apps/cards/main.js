@@ -18,7 +18,8 @@ function qrSvg(url) {
     const qr = qrcode(0, 'M');
     qr.addData(url);
     qr.make();
-    return qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+    // 3 modül beyaz kenar + kutunun iç boşluğu ≈ 4.7 modül: telefonların rahat okuyacağı standart sessiz bölge
+    return qr.createSvgTag({ cellSize: 4, margin: 12, scalable: true });
   } catch {
     return '';
   }

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeImage, findMarks, squareToQuad, mapPoint, warp, readCode, extractCreature } from '../src/core/vision.js';
-import { codeCells, codeBits } from '../src/core/pagelayout.js';
+import { codeCells, codeBits, LAYOUT } from '../src/core/pagelayout.js';
 
 function fillRect(img, x0, y0, x1, y1, [r, g, b]) {
   for (let y = y0; y < y1; y++)
@@ -128,4 +128,58 @@ test('extractCreature sarı ışıkta renkleri düzeltir', () => {
   const [rr, gg, bb] = [r.data[p], r.data[p + 1], r.data[p + 2]];
   assert.ok(rr > 235 && gg > 235 && bb > 235, `iç kısım beyaz olmalı: ${rr},${gg},${bb}`);
   assert.ok(Math.abs(rr - bb) < 12, 'renk dengesi düzeltilmalı');
+});
+
+// Basılı güvenli alan çerçevesini (en kötü durum: kesiksiz, kapalı) sayfaya çizer; dx/dy piksel kaydırır.
+function drawFrame(page, dx = 0, dy = 0, t = 3) {
+  const f = LAYOUT.frame;
+  const x0 = Math.round(f.u0 * page.width) + dx;
+  const x1 = Math.round(f.u1 * page.width) + dx;
+  const y0 = Math.round(f.v0 * page.height) + dy;
+  const y1 = Math.round(f.v1 * page.height) + dy;
+  const blue = [59, 143, 212];
+  fillRect(page, x0 - 1, y0 - 1, x1 + 2, y0 - 1 + t, blue);
+  fillRect(page, x0 - 1, y1 - 1, x1 + 2, y1 - 1 + t, blue);
+  fillRect(page, x0 - 1, y0 - 1, x0 - 1 + t, y1 + 2, blue);
+  fillRect(page, x1 - 1, y0 - 1, x1 - 1 + t, y1 + 2, blue);
+}
+
+function creaturePage() {
+  const page = makeImage(600, 930, [255, 255, 255, 255]);
+  fillRect(page, 200, 300, 400, 600, [0, 0, 0]);
+  fillRect(page, 206, 306, 394, 594, [220, 30, 30]);
+  return page;
+}
+
+for (const [label, dx, dy] of [
+  ['yerinde', 0, 0],
+  ['1 mm kaymış', 4, 4],
+  ['1 mm ters yöne kaymış', -4, -4],
+]) {
+  test(`extractCreature basılı güvenli alan çerçevesini canlı saymaz (${label})`, () => {
+    const page = creaturePage();
+    drawFrame(page, dx, dy);
+    const r = extractCreature(page);
+    assert.ok(r.bbox.x >= 195 && r.bbox.x <= 202, `bbox.x ${r.bbox.x}`);
+    assert.ok(r.bbox.w > 190 && r.bbox.w < 210, `bbox.w ${r.bbox.w}`);
+    assert.ok(r.bbox.h > 290 && r.bbox.h < 310, `bbox.h ${r.bbox.h}`);
+    const alpha = (x, y) => r.data[(y * 600 + x) * 4 + 3];
+    assert.equal(alpha(100, 450), 0, 'çerçeveyle canlı arası saydam olmalı');
+    assert.equal(alpha(Math.round(LAYOUT.frame.u0 * 600) + dx, 450), 0, 'çerçeve çizgisi saydam olmalı');
+  });
+}
+
+test('güvenli alan çerçevesi köşe işaretlerinden, ad ve koddan uzak durur', () => {
+  const f = LAYOUT.frame;
+  const mm = (u, v) => [u * 158, v * 245];
+  const [fx0, fy0] = mm(f.u0, f.v0);
+  // İç dikdörtgenin köşesi, köşe işaretinin iç köşesidir: çocuğun çizimi (çerçevenin içi) oradan en az 8 mm uzak kalır
+  assert.ok(Math.hypot(fx0, fy0) >= 8, `köşe uzaklığı ${Math.hypot(fx0, fy0).toFixed(1)} mm`);
+  // Bant, şablon çizim alanının içine 1.5 mm'den fazla girmez
+  assert.ok(f.u0 + f.bandU <= LAYOUT.draw.u0 + 1e-9 && f.u1 - f.bandU >= LAYOUT.draw.u1 - 1e-9, 'yatay bant çizim alanına girmez');
+  assert.ok(f.v0 + f.bandV <= LAYOUT.draw.v0 + 1e-9 && f.v1 - f.bandV >= LAYOUT.draw.v1 - 1e-9, 'dikey bant çizim alanına girmez');
+  // Çerçeve, ad ve tür kodundan önce biter; hatırlatma yazısı ise canlı bölgesinin dışındadır
+  assert.ok(f.v1 + f.bandV < LAYOUT.clip.v1 + 1e-9, 'çerçeve canlı bölgesi içinde biter');
+  assert.ok(LAYOUT.frameNote.vCenter * 245 - 2.5 > LAYOUT.clip.v1 * 245, 'hatırlatma canlı bölgesinin dışında');
+  assert.ok(LAYOUT.frameNote.vCenter * 245 + 2.5 < LAYOUT.name.vCenter * 245 - 4, 'hatırlatma addan önce biter');
 });
