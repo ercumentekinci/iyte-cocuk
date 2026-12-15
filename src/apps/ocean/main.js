@@ -68,8 +68,8 @@ function showQr(code) {
   $('qr').classList.remove('hidden');
 }
 
-function startHost(code) {
-  setStatus('Buluşma servisine bağlanıyor…');
+function startHost(code, retrying = false) {
+  if (!retrying) setStatus('Buluşma servisine bağlanıyor…');
   state.host = createHost({
     code,
     onStatus(s, e) {
@@ -77,10 +77,11 @@ function startHost(code) {
         setStatus('Telefon bekleniyor');
         showQr(code);
       } else if (e && e.type === 'unavailable-id') {
+        // Kod hâlâ kullanımda (az önce yenilenen sayfa ya da açık başka bir sekme). Kod asla
+        // kendiliğinden değişmez: kayıtlar ve kartlar bu koda bağlıdır. Aynı kodla yeniden denenir.
         state.host.destroy();
-        const c = randomCode();
-        history.replaceState(null, '', '#' + c);
-        startHost(c);
+        setStatus('Kod hâlâ kullanımda (başka bir sekme açık olabilir), yeniden deneniyor…', 'bad');
+        setTimeout(() => startHost(code, true), 4000);
       } else {
         setStatus('Bağlantı servisine ulaşılamadı. İnterneti kontrol edin; tekrar deneleniyor…', 'bad');
         setTimeout(() => {
@@ -137,7 +138,7 @@ async function handleIncoming(buffer) {
 
 // ---------- Canlılar ----------
 
-function addCreature({ type, style, name, img, sprite, id, restored = false, save = true }) {
+function addCreature({ type, style, name, img, sprite, id, restored = false, save = true, demo = false }) {
   const info = theme.creatureById(type);
   const c = theme.movement.createCreature({
     id: id || 'c' + state.nextId++,
@@ -151,7 +152,8 @@ function addCreature({ type, style, name, img, sprite, id, restored = false, sav
   if (n >= state.nextId) state.nextId = n + 1;
   state.creatures.push(c);
   sound.bloop();
-  if (!restored) toast(`${c.name || info?.name || theme.labels.freeDrawing} ${theme.labels.joined}`);
+  if (demo) toast('Demo canlı eklendi (kaydedilmez)');
+  else if (!restored) toast(`${c.name || info?.name || theme.labels.freeDrawing} ${theme.labels.joined}`);
   // Kalıcı kayıt: sayfa yenilense de canlı geri gelir, sonra anı olarak dışa aktarılabilir
   if (sprite && state.session && save) {
     saveCreature(state.session, { id: c.id, name: c.name, type: c.type, style: c.style, mime: sprite.mime, data: sprite.data, saved: Date.now() })
@@ -201,7 +203,7 @@ async function addDemo() {
   const pageCanvas = makeCanvas(10, 10);
   renderPage(pageCanvas, { img, name: c.name, code: c.code, pxPerMm: 3.8 });
   const { canvas, type, style } = processPage(readCanvas(pageCanvas));
-  addCreature({ type, style, name: '', img: await createImageBitmap(canvas), sprite: recordFromCanvas(canvas), save: false });
+  addCreature({ type, style, name: '', img: await createImageBitmap(canvas), sprite: recordFromCanvas(canvas), save: false, demo: true });
 }
 
 // ---------- Kalıcı kayıtlar ve anılar ----------
@@ -310,12 +312,13 @@ window.addEventListener('keydown', (e) => {
       if (e.shiftKey) {
         const now = Date.now();
         if (now - state.clearArmed < 3000) {
+          // Yalnızca ekran temizlenir; kayıtlar bilerek korunur (kalıcı silme H panelinden)
           state.creatures = [];
           state.clearArmed = 0;
-          toast('Okyanus temizlendi');
+          toast('Ekran temizlendi; kayıtlar duruyor (silmek için H paneli)');
         } else {
           state.clearArmed = now;
-          toast('Tüm canlıları silmek için bir kez daha basın');
+          toast('Ekranı temizlemek için bir kez daha basın');
         }
       } else {
         const c = state.creatures.pop();
