@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Anı Kartı – Kâğıttan Okyanusa</title>
+  <link rel="stylesheet" href="src/styles/cards.css">
+</head>
+<body>
+  <div class="toolbar no-print">
+    <h1>Anı kartı hazırla</h1>
+    <p>Her grup için kartlar önceden basılır. Çocuklar evde karttaki kodu okutarak grubun okyanusunu açar.</p>
+    <div class="fields">
+      <label>Oturum (grup) kodu <input id="code" maxlength="4" placeholder="Örn. GUN1" autocomplete="off"></label>
+      <label>Kart üzerindeki yazı <input id="title" maxlength="40" placeholder="Örn. 15 Aralık grubu" autocomplete="off"></label>
+      <label>Kart sayısı <input id="count" type="number" min="1" max="60" value="15"></label>
+      <button id="printBtn">Yazdır</button>
+    </div>
+    <p class="note">Etkinlik günü okyanus ekranını <b>bu adresle</b> açın; yoksa balıklar bu karta kaydedilmez:<br><a id="eventUrl" target="_blank" rel="noopener"></a> <button id="copyBtn" class="small">Adresi kopyala</button></p>
+    <p id="warn" class="warn hidden">Kod 4 harf ya da rakam olmalı.</p>
+  </div>
+  <main id="pages"></main>
+  <script src="vendor/qrcode.js"></script>
+  <script type="module" src="src/apps/cards/main.js"></script>
+</body>
+</html>

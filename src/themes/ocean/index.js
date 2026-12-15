@@ -2,7 +2,7 @@
 // başka bir tema (uzay, orman...) aynı arayüzle eklenebilir.
 
 import { creatures, creatureById, creatureByCode, styles } from './templates.js';
-import { STYLE_PARAMS, createCreature, updateCreature, separate, drawCreature } from './movement.js';
+import { STYLE_PARAMS, createCreature, updateCreature, separate, drawCreature, creatureAt, refHeight } from './movement.js';
 import { createScene } from './scene.js';
 
 export const theme = {
@@ -12,7 +12,7 @@ export const theme = {
   styles,
   creatureById,
   creatureByCode,
-  movement: { STYLE_PARAMS, createCreature, updateCreature, separate, drawCreature },
+  movement: { STYLE_PARAMS, createCreature, updateCreature, separate, drawCreature, creatureAt, refHeight },
   scene: { create: createScene },
   labels: {
     place: 'okyanus',

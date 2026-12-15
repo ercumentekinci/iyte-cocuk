@@ -20,9 +20,15 @@ export const easeOutCubic = (x) => 1 - (1 - x) ** 3;
 
 export function createCreature({ id, type, style, name, img, world, depth = rnd(0.8, 1.15) }) {
   const p = STYLE_PARAMS[style] || STYLE_PARAMS.fish;
-  const targetH = world.height * p.size * depth;
-  const scale = targetH / img.height;
-  const w = img.width * scale;
+  const targetH = refHeight(world) * p.size * depth;
+  let scale = targetH / img.height;
+  let w = img.width * scale;
+  // Dar ekranlarda (telefon) geniş canlılar sığması için küçülür
+  const maxW = world.width * 0.6;
+  if (w > maxW) {
+    scale *= maxW / w;
+    w = maxW;
+  }
   const h = img.height * scale;
   const floor = style === 'floor';
   const top = world.height * 0.08;
@@ -76,7 +82,8 @@ export function updateCreature(c, dt, world, t) {
   const p = STYLE_PARAMS[c.style] || STYLE_PARAMS.fish;
   const b = bounds(c, world);
   const ph = c.phase;
-  const speed = p.speed * c.speedMul * (world.height / 1080);
+  const K = refHeight(world) / 1080;
+  const speed = p.speed * c.speedMul * K;
 
   if (c.style === 'fish' || c.style === 'whale' || c.style === 'turtle' || c.style === 'ray') {
     // Yatay yüzme; dikeyde yumuşak salınım
@@ -87,7 +94,7 @@ export function updateCreature(c, dt, world, t) {
     if (c.baseY === 0) c.baseY = c.y;
     c.baseY += Math.sin(t * 0.23 + ph) * speed * 0.25 * dt;
     c.baseY = Math.min(Math.max(c.baseY, b.top), b.bottom);
-    c.y = c.baseY + Math.sin(t * 0.9 + ph) * p.bob * (world.height / 1080) * 3;
+    c.y = c.baseY + Math.sin(t * 0.9 + ph) * p.bob * K * 3;
     c.faceX += (c.dir - c.faceX) * Math.min(1, dt * 6);
     if (c.style === 'fish') {
       c.rot = Math.sin(t * 5 + ph) * p.wiggle;
@@ -136,8 +143,10 @@ export function updateCreature(c, dt, world, t) {
       c.y = b.top;
       c.vy = Math.abs(c.vy);
     }
-    const targetFace = c.vx > 4 ? -1 : c.vx < -4 ? 1 : c.faceX;
-    c.faceX += (targetFace - c.faceX) * Math.min(1, dt * 3);
+    // Yön değişiminde titreme olmasın: eşik geniş, geçiş yavaş
+    const targetFace = c.vx > speed * 0.5 ? -1 : c.vx < -speed * 0.5 ? 1 : c.dir;
+    c.dir = targetFace;
+    c.faceX += (targetFace - c.faceX) * Math.min(1, dt * 2.5);
     c.sx = 1 + 0.07 * Math.sin(t * 1.4 + ph);
     c.sy = 1 - 0.05 * Math.sin(t * 1.4 + ph);
     c.rot = Math.sin(t * 0.5 + ph) * 0.05;
@@ -154,7 +163,7 @@ export function updateCreature(c, dt, world, t) {
     if (c.baseX === 0) c.baseX = c.x;
     c.baseX += Math.sin(t * 0.2 + ph) * speed * 0.5 * dt;
     c.baseX = Math.min(Math.max(c.baseX, b.left + 10), b.right - 10);
-    c.x = c.baseX + Math.sin(t * 0.6 + ph) * 14 * (world.height / 1080);
+    c.x = c.baseX + Math.sin(t * 0.6 + ph) * 14 * K;
     c.sx = 1 + 0.08 * Math.sin(t * 1.1 + ph);
     c.sy = 1 - 0.07 * Math.sin(t * 1.1 + ph);
     c.rot = Math.sin(t * 0.4 + ph) * 0.05;
@@ -169,7 +178,7 @@ export function updateCreature(c, dt, world, t) {
     c.baseX = Math.min(Math.max(c.baseX, b.left + 10), b.right - 10);
     c.baseY = Math.min(Math.max(c.baseY, b.top + 10), b.bottom - 10);
     c.x = c.baseX + Math.sin(t * 0.7 + ph) * 6;
-    c.y = c.baseY + Math.sin(t * 1.1 + ph) * 12 * (world.height / 1080);
+    c.y = c.baseY + Math.sin(t * 1.1 + ph) * 12 * K;
     c.rot = Math.sin(t * 0.9 + ph) * 0.1;
     c.sx = 1;
     c.sy = 1;
@@ -184,7 +193,7 @@ export function updateCreature(c, dt, world, t) {
     } else {
       const stepping = Math.sin(t * 1.3 + ph) > 0.55 ? 1 : 0;
       c.x += c.dir * speed * 2.4 * stepping * dt;
-      c.y -= stepping * 3 * (world.height / 1080);
+      c.y -= stepping * 3 * K;
       c.rot = Math.sin(t * 13 + ph) * 0.02 * stepping;
     }
     if (c.x > b.right && c.dir > 0) c.dir = -1;
@@ -216,7 +225,7 @@ export function drawCreature(ctx, c, t, world) {
   const e = c.enter;
   const scale = c.scale * (0.55 + 0.45 * e) * (1 + (c.greet > 0 ? Math.sin(c.greet * 20) * 0.04 * c.greet : 0));
   const alpha = c.alphaBase * e;
-  const yOff = (1 - e) * 40 * (world.height / 1080);
+  const yOff = (1 - e) * 40 * (refHeight(world) / 1080);
 
   // Girişte ve selamlamada baloncuklar
   if (e < 1 && Math.random() < 0.3) c.bubbles.push({ x: c.x + (Math.random() - 0.5) * c.w, y: c.y, r: 2 + Math.random() * 4, life: 1.5 });
@@ -248,23 +257,57 @@ export function drawCreature(ctx, c, t, world) {
   }
   ctx.restore();
 
-  if (c.name && c.age < 7) {
-    const a = Math.min(1, c.age / 0.6) * Math.min(1, (7 - c.age) / 1.2);
+  // İsim etiketi: etkinlik ekranında ilk saniyelerde, anılar sayfasında sürekli,
+  // dokunulduğunda ise birkaç saniye görünür.
+  const persistent = !!world.persistentNames;
+  const showName = !!c.name && (persistent ? c.age > 0.8 : c.age < 7);
+  const tapped = !!c.name && t < (c.showNameUntil || 0);
+  if (showName || tapped) {
+    const a = persistent ? Math.min(1, (c.age - 0.8) / 0.6) : Math.min(1, c.age / 0.6) * Math.min(1, (7 - c.age) / 1.2);
+    const K = refHeight(world) / 1080;
+    const fontSize = Math.max(12, Math.round(18 * K + 4));
+    const h = Math.round(34 * K + 8);
+    const padX = Math.round(14 * K + 6);
     ctx.save();
-    ctx.globalAlpha = a * 0.95;
-    ctx.font = `600 ${Math.round(18 * (world.height / 1080) + 4)}px "Segoe UI", Roboto, Helvetica, Arial, sans-serif`;
+    ctx.globalAlpha = Math.max(0, a) * 0.95;
+    ctx.font = `600 ${fontSize}px "Segoe UI", Roboto, Helvetica, Arial, sans-serif`;
     const tw = ctx.measureText(c.name).width;
-    const padX = 14;
-    const h = 34;
-    const x = c.x - tw / 2 - padX;
-    const y = c.y - c.h * 0.55 - h - 10 + Math.sin(t * 1.5 + c.phase) * 3;
+    const x = Math.max(6, Math.min(world.width - (tw + padX * 2) - 6, c.x - tw / 2 - padX));
+    const y = Math.max(6, c.y - c.h * 0.55 - h - 8 + Math.sin(t * 1.5 + c.phase) * 3);
     ctx.fillStyle = 'rgba(6, 38, 63, 0.72)';
-    ctx.beginPath();
-    ctx.roundRect(x, y, tw + padX * 2, h, h / 2);
+    roundRect(ctx, x, y, tw + padX * 2, h, h / 2);
     ctx.fill();
     ctx.fillStyle = '#f4fbff';
     ctx.textBaseline = 'middle';
     ctx.fillText(c.name, x + padX, y + h / 2 + 1);
     ctx.restore();
   }
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  if (ctx.roundRect) {
+    ctx.roundRect(x, y, w, h, r);
+    return;
+  }
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+/** Verilen noktadaki canlıyı bulur (dokunma ve tıklama için). */
+export function creatureAt(creatures, x, y) {
+  for (let i = creatures.length - 1; i >= 0; i--) {
+    const c = creatures[i];
+    if (Math.abs(x - c.x) < c.w * 0.5 && Math.abs(y - c.y) < c.h * 0.5) return c;
+  }
+  return null;
+}
+
+/** Boyut ve hızların dayandığı yükseklik: dikey ekranlarda (telefon) balıklar taşmasın diye. */
+export function refHeight(world) {
+  return Math.min(world.height, world.width * 1.5);
 }

@@ -74,6 +74,27 @@ Ayrıntılı adımlar, ipuçları ve olası sorunların çözümleri için
 | Fare ile tıklama | Canlıyı selamla |
 | Dosya sürükleyip bırakma | Fotoğraf ya da işlenmiş görsel ekle (yedek yol) |
 
+## Anılar: çocuklar evden kendi balıklarına ulaşır
+
+Etkinlik bittikten sonra çocuklar, kartlarındaki QR kodu okutarak grubun okyanusunu telefonlarından
+açabilir ve kendi balıklarını ailesine gösterebilir. Bu bölüm de sunucu gerektirmez; grupların
+dosyaları depoda saklanır ve GitHub Pages üzerinden sunulur.
+
+1. **Etkinlik öncesi:** `kart.html` sayfasında grup kodunu (örn. `GUN1`) ve kart sayısını girin,
+   kartları yazdırın. Sayfa, etkinlik günü okyanus ekranını açmanız gereken adresi da verir
+   (`index.html#GUN1`). Her grubun kendi kodu olmalıdır.
+2. **Etkinlikte:** Okyanus ekranına eklenen her canlı, ismi ve görseliyle bu bilgisayarın tarayıcısına
+   otomatik kaydedilir. Sayfa yenilense de aynı oturumun canlıları geri gelir.
+3. **Etkinlik sonrası:** Kolaylaştırıcı panelini (`H`) açın, grup adını yazın ve **Anıları dışa aktar**
+   düğmesiyle `anilar-GUN1.json` dosyasını indirin. Dosyayı depodaki `anilar/` klasörüne ekleyin
+   (GitHub'da dosyayı sürükleyip commit'leyebilirsiniz). Birkaç dakika sonra kartlardaki kod çalışır.
+4. **Evde:** QR kodu `anilar.html#g=GUN1` adresini açar; grubun bütün balıkları isimleriyle birlikte
+   yüzer. Bu sayfa kamera ve bağlantı gerektirmez, her tarayıcıda çalışır.
+
+Grup dosyaları herkese açıktır; bu yüzden yalnızca canlıların isimlerini kaydedin, çocukların adını
+istemeyin. Bir balığı yayımdan kaldırmak için ilgili kaydı JSON dosyasından çıkarıp depoyu güncellemeniz
+yeterlidir. Örnek: [anilar/ORNE.json](anilar/ORNE.json) → `anilar.html#g=ORNE`.
+
 ## Gizlilik
 
 - Fotoğrafın işlenmesi tamamen telefonun tarayıcısında yapılır. Hiçbir fotoğraf ya da çizim
@@ -87,12 +108,15 @@ Ayrıntılı adımlar, ipuçları ve olası sorunların çözümleri için
 ## Nasıl çalışıyor? (teknik bakış)
 
 ```
-index.html              Okyanus ekranı (projeksiyon): fon, hareket stilleri, bağlantı, QR kod
+index.html              Okyanus ekranı (projeksiyon): fon, hareket stilleri, bağlantı, QR kod, kayıt
 capture.html            Telefon ekranı: kamera, kağıt bulma, canlı ayıklama, AR, gönderme
+anilar.html             Anılar sayfası: bir grubun kayıtlı balıkları (evden açılır)
+kart.html               Anı kartı hazırlama: grup koduyla basılacak kartlar
 templates.html          31 sayfalık şablon baskısı (PDF olarak kaydedilebilir)
 debug.html              Ayar ve test sayfası: şablon denetimi, fotoğraf aşamaları
-src/core/               Çekirdek: görüntü işleme, bağlantı, sayfa düzeni, ses
+src/core/               Çekirdek: görüntü işleme, bağlantı, kalıcı kayıt, sayfa düzeni, ses
 src/themes/ocean/       Okyanus tema paketi: 30 şablon, hareket stilleri, fon
+anilar/                 Grupların dışa aktarılmış anı dosyaları (GRUPKODU.json)
 vendor/                 PeerJS ve qrcode-generator (MIT)
 tests/                  Birim testleri ve uçtan uca test
 docs/                   Kılavuzlar ve şablon PDF'i
@@ -165,6 +189,23 @@ derived from the page's own address, so nothing needs configuring.
 Photos are processed entirely on the phone; nothing is uploaded and the project has no server
 of its own. WebRTC peer discovery uses PeerJS's free public signaling service, which only sees
 connection metadata; images travel directly between the phone and the laptop.
+
+## Memories: children revisit their fish at home
+
+After the event, each group's creatures can be published as a static file in this repository so
+children can open the group's aquarium from a QR code on a keepsake card.
+
+1. **Before:** open `kart.html`, enter a 4-character group code (e.g. `GUN1`) and print the cards.
+   The page also shows the address to open on event day (`index.html#GUN1`).
+2. **During:** every creature added to the aquarium is saved automatically in the laptop's browser
+   and survives a page reload.
+3. **After:** in the facilitator panel (`H`), type the group title and press **Anıları dışa aktar**
+   (export); add the downloaded `anilar-GUN1.json` to the `anilar/` folder of the repository and commit.
+4. **At home:** the QR code opens `anilar.html#g=GUN1`, where the whole group swims with names.
+   No camera or connection is needed, so any browser works.
+
+Group files are public: record creature names only, never children's names. To remove a fish,
+delete its entry from the JSON file and update the repository.
 
 ## License
 

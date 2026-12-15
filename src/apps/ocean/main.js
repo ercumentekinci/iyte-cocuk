@@ -4,9 +4,10 @@
 import { theme } from '../../themes/ocean/index.js';
 import { createHost, randomCode, normalizeCode } from '../../core/net.js';
 import { findMarks, warp, extractCreature, readCode } from '../../core/vision.js';
-import { fileToCanvas, readCanvas, cropToCanvas, svgToImage, makeCanvas } from '../../core/browser.js';
+import { fileToCanvas, readCanvas, cropToCanvas, svgToImage, makeCanvas, downloadBuffer } from '../../core/browser.js';
 import { renderPage } from '../../core/sheet.js';
 import { createAmbience } from '../../core/sound.js';
+import { saveCreature, deleteCreature, loadSession, clearSession, imageFromRecord, buildExport } from '../../core/store.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('ocean');
@@ -16,7 +17,22 @@ const PAGE_W = 600;
 const PAGE_H = Math.round((600 * 245) / 158);
 const DEMO_COLORS = ['#f28c28', '#e05a6b', '#6fb1e0', '#7bc47f', '#c084d6', '#f2c14e', '#5fb3a1'];
 
-const state = { scene: null, creatures: [], pending: null, host: null, clearArmed: 0, nextId: 1 };
+const state = { scene: null, creatures: [], pending: null, host: null, clearArmed: 0, nextId: 1, session: '', saved: 0, deleteArmed: 0 };
+
+/** Dosya içeriğini (görsel) kaydedilebilir base64 metnine çevirir. */
+function base64FromBuffer(buffer) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result).split(',')[1] || '');
+    r.onerror = () => reject(r.error);
+    r.readAsDataURL(new Blob([buffer]));
+  });
+}
+
+function recordFromCanvas(canvas) {
+  const url = canvas.toDataURL('image/png');
+  return { mime: 'image/png', data: url.split(',')[1] };
+}
 const sound = createAmbience();
 
 // ---------- Oturum ve bağlantı ----------
@@ -107,7 +123,8 @@ async function handleIncoming(buffer) {
   if (!m) return;
   try {
     const img = await createImageBitmap(new Blob([buffer]));
-    addCreature({ type: m.type, style: m.style, name: m.name, img });
+    const sprite = { mime: m.mime || 'image/png', data: await base64FromBuffer(buffer) };
+    addCreature({ type: m.type, style: m.style, name: m.name, img, sprite });
     m.conn?.send({ t: 'ack', id: m.id, ok: true });
   } catch {
     try {
@@ -120,19 +137,27 @@ async function handleIncoming(buffer) {
 
 // ---------- Canlılar ----------
 
-function addCreature({ type, style, name, img }) {
+function addCreature({ type, style, name, img, sprite, id, restored = false, save = true }) {
   const info = theme.creatureById(type);
   const c = theme.movement.createCreature({
-    id: 'c' + state.nextId++,
+    id: id || 'c' + state.nextId++,
     type: type || 'serbest',
     style: style || info?.style || 'fish',
     name: (name || '').trim().slice(0, 24),
     img,
     world: { width: state.scene.width, height: state.scene.height, sandTop: state.scene.sandTop },
   });
+  const n = parseInt(c.id.slice(1), 10);
+  if (n >= state.nextId) state.nextId = n + 1;
   state.creatures.push(c);
   sound.bloop();
-  toast(`${c.name || info?.name || theme.labels.freeDrawing} ${theme.labels.joined}`);
+  if (!restored) toast(`${c.name || info?.name || theme.labels.freeDrawing} ${theme.labels.joined}`);
+  // Kalıcı kayıt: sayfa yenilense de canlı geri gelir, sonra anı olarak dışa aktarılabilir
+  if (sprite && state.session && save) {
+    saveCreature(state.session, { id: c.id, name: c.name, type: c.type, style: c.style, mime: sprite.mime, data: sprite.data, saved: Date.now() })
+      .then(() => updateSavedCount())
+      .catch(() => {});
+  }
   return c;
 }
 
@@ -163,7 +188,7 @@ async function handleFile(file) {
       if (!marks) throw new Error('Köşe işaretleri bulunamadı. Dört köşedeki siyah karelerin görünür olduğu bir fotoğraf deneyin.');
       ({ canvas: sprite, type, style } = processPage(warp(img, marks.quad, PAGE_W, PAGE_H)));
     }
-    addCreature({ type, style, name: '', img: await createImageBitmap(sprite) });
+    addCreature({ type, style, name: '', img: await createImageBitmap(sprite), sprite: recordFromCanvas(sprite) });
   } catch (e) {
     toast(e.message || 'Görsel eklenemedi');
   }
@@ -176,7 +201,65 @@ async function addDemo() {
   const pageCanvas = makeCanvas(10, 10);
   renderPage(pageCanvas, { img, name: c.name, code: c.code, pxPerMm: 3.8 });
   const { canvas, type, style } = processPage(readCanvas(pageCanvas));
-  addCreature({ type, style, name: '', img: await createImageBitmap(canvas) });
+  addCreature({ type, style, name: '', img: await createImageBitmap(canvas), sprite: recordFromCanvas(canvas), save: false });
+}
+
+// ---------- Kalıcı kayıtlar ve anılar ----------
+
+async function updateSavedCount() {
+  try {
+    const rows = await loadSession(state.session);
+    state.saved = rows.length;
+  } catch {
+    state.saved = 0;
+  }
+  $('savedCount').textContent = state.saved ? `${state.saved} canlı kayıtlı.` : 'Henüz kayıt yok.';
+}
+
+/** Sayfa açılınca bu oturumun kayıtlı canlılarını geri getirir. */
+async function restoreSession() {
+  if (!state.session) return;
+  let rows;
+  try {
+    rows = await loadSession(state.session);
+  } catch {
+    return;
+  }
+  if (!rows.length) return;
+  for (const r of rows) {
+    try {
+      addCreature({ id: r.id, type: r.type, style: r.style, name: r.name, img: await imageFromRecord(r), restored: true });
+    } catch {
+      /* bozuk kayıt: atla */
+    }
+  }
+  toast(`${rows.length} canlı geri yüklendi`);
+  updateSavedCount();
+}
+
+/** Grubun anılarını tek bir JSON dosyası olarak indirir; dosya depodaki anilar/ klasörüne konur. */
+async function exportMemories() {
+  const rows = await loadSession(state.session).catch(() => []);
+  if (!rows.length) {
+    toast('Dışa aktarılacak kayıtlı canlı yok');
+    return;
+  }
+  const payload = buildExport(state.session, $('groupTitle').value, rows);
+  downloadBuffer(JSON.stringify(payload), `anilar-${state.session}.json`, 'application/json');
+  toast(`anilar-${state.session}.json indirildi. Dosyayı depodaki anilar klasörüne ekleyin.`);
+}
+
+function changeSessionCode() {
+  const input = prompt('Yeni oturum (grup) kodu: 4 harf ya da rakam, örneğin GUN1', state.session);
+  if (input === null) return;
+  const code = normalizeCode(input);
+  if (!code) {
+    toast('Kod 4 harf ya da rakamdan oluşmalı');
+    return;
+  }
+  if (code === state.session) return;
+  location.hash = '#' + code;
+  location.reload();
 }
 
 // ---------- Arayüz ----------
@@ -236,7 +319,11 @@ window.addEventListener('keydown', (e) => {
         }
       } else {
         const c = state.creatures.pop();
-        if (c) toast(`${c.name || theme.creatureById(c.type)?.name || 'Canlı'} okyanustan çıktı`);
+        if (c) {
+          toast(`${c.name || theme.creatureById(c.type)?.name || 'Canlı'} okyanustan çıktı`);
+          // Ekrandan çıkarılan canlının kaydı da silinir; yoksa yenilemede geri gelirdi
+          if (state.session) deleteCreature(state.session, c.id).then(updateSavedCount).catch(() => {});
+        }
       }
       break;
     }
@@ -248,13 +335,11 @@ window.addEventListener('keydown', (e) => {
 });
 
 canvas.addEventListener('click', (e) => {
-  for (let i = state.creatures.length - 1; i >= 0; i--) {
-    const c = state.creatures[i];
-    if (Math.abs(e.clientX - c.x) < c.w * 0.5 && Math.abs(e.clientY - c.y) < c.h * 0.5) {
-      c.greet = 2;
-      sound.bloop();
-      return;
-    }
+  const c = theme.movement.creatureAt(state.creatures, e.clientX, e.clientY);
+  if (c) {
+    c.greet = 2;
+    c.showNameUntil = performance.now() / 1000 + 4;
+    sound.bloop();
   }
 });
 
@@ -322,7 +407,26 @@ function frame(now) {
 window.addEventListener('resize', resize);
 resize();
 requestAnimationFrame(frame);
-startHost(sessionCode());
+state.session = sessionCode();
+startHost(state.session);
+$('groupCode').textContent = state.session;
+$('exportBtn').addEventListener('click', exportMemories);
+$('changeCodeBtn').addEventListener('click', changeSessionCode);
+$('clearSavedBtn').addEventListener('click', async () => {
+  const now = Date.now();
+  if (now - state.deleteArmed < 3000) {
+    state.deleteArmed = 0;
+    await clearSession(state.session).catch(() => {});
+    toast('Bu oturumun kayıtları silindi');
+    updateSavedCount();
+  } else {
+    state.deleteArmed = now;
+    toast('Kayıtları silmek için bir kez daha basın');
+  }
+});
+restoreSession();
+// Testler için salt okunur erişim
+window.__oceanDebug = { count: () => state.creatures.length, session: () => state.session };
 
 // Test ve ekran görüntüsü için: ?nostart başlangıç ekranını atlar, ?demo=N N adet demo canlı ekler
 const params = new URLSearchParams(location.search);

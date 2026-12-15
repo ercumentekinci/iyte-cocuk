@@ -83,9 +83,39 @@ başlayarak çıkabilir ya da ekranı açık bırakabilirsiniz.
 Fotoğraflar telefonda işlenir, hiçbir sunucuya gönderilmez. İsim alanı isteğe bağlıdır ve yalnızca
 ekranda birkaç saniye görünür. Etkinlik sonunda okyanus sayfasını yenilerseniz tüm canlılar silinir.
 
-## 7. Etkinlikten sonra
+## 7. Etkinlikten sonra: anıları yayımlama
 
-- `Shift` + `⌫` tuşuna iki kez basarak tüm canlıları temizleyin ya da sayfayı yenileyin.
-- Yeni bir oturum için sayfayı yenilemek yeterlidir; QR kod ve oturum kodu yeniden üretilir.
-- Aldığınız notları ve önerileri projenin GitHub sayfasında paylaşın; altyapı başka temalarla
-  (uzay, orman, geleceğin şehri) yeniden kullanılabilir.
+Çocuklar evden, kartlarındaki QR kodu okutarak grubun okyanusunu açabilir. Bunun için anılar bir
+dosya olarak depoya eklenir.
+
+### Etkinlikten önce: kartları hazırlayın
+
+1. `kart.html` sayfasını açın. Grup kodu olarak dört harf ya da rakam yazın (örn. `GUN1`).
+   Her grubun kodu farklı olsun.
+2. Kart üzerinde görünmesini istediğiniz yazıyı ve kart sayısını girin, **Yazdır** ile basın.
+3. Sayfada yazan etkinlik adresini not edin (`index.html#GUN1`). Etkinlik günü okyanus ekranını
+   **bu adresle** açın; balıklar ancak o zaman bu karta kaydedilir.
+
+### Etkinlikte: kayıt
+
+Bu adresle açılan okyanus ekranı, eklenen her canlıyı bu bilgisayarın tarayıcısına kaydeder.
+Sayfa yenilense de aynı kodla açıldığında canlılar geri gelir. `⌫` ile çıkarılan canlının kaydı da silinir.
+
+### Etkinlikten sonra: dışa aktarma
+
+1. Okyanus ekranında `H` ile paneli açın. "Kayıtlı anılar" bölümünde canlı sayısını kontrol edin ve
+   grup adını yazın (örn. "15 Aralık grubu").
+2. **Anıları dışa aktar** düğmesine basın; `anilar-GUN1.json` dosyası iner.
+3. Depodaki `anilar` klasörüne bu dosyayı ekleyin: GitHub'da klasörü açın, **Add file → Upload files**
+   ile dosyayı seçin ve commit'leyin. Birkaç dakika sonra kartlardaki kod çalışır.
+4. Kontrol için telefondan bir kartın kodunu okutun.
+
+Not: Anı dosyaları herkese açıktır. Yalnızca canlıların isimlerini kaydedin; çocukların adını
+istemeyin. Bir balığı yayımdan kaldırmak isterseniz dosyadaki ilgili kaydı silip depoyu güncellemeniz yeterlidir.
+
+## 8. Etkinlikten sonra ekran
+
+- `Shift` + `⌫` tuşuna iki kez basarak ekrandaki tüm canlıları temizleyin. Kayıtlar silinmez;
+  aynı kodla yeniden açtığınızda geri gelirler.
+- Yeni bir grup için yeni bir kod kullanın: paneldeki "değiştir" bağlantısından ya da adresin sonuna
+  `#YENIKOD` ekleyerek.

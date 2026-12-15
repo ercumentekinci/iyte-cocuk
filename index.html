@@ -46,6 +46,18 @@
       <tr><td>Dosya sürükle</td><td>Fotoğraf ya da işlenmiş görsel ekle (yedek yol)</td></tr>
     </table>
     <p class="hint">Klavye kısayolları yalnızca bu ekranda çalışır.</p>
+
+    <h3>Kayıtlı anılar</h3>
+    <p class="soft">Bu oturuma eklenen her canlı bu bilgisayara kaydedilir; sayfa yenilense de geri gelir. <span id="savedCount"></span></p>
+    <label class="field">Grup adı (anılar sayfasında görünür)
+      <input id="groupTitle" type="text" maxlength="60" placeholder="Örn. 15 Aralık grubu" autocomplete="off">
+    </label>
+    <div class="row">
+      <button id="exportBtn">Anıları dışa aktar</button>
+      <button id="clearSavedBtn" class="danger">Kayıtları sil</button>
+    </div>
+    <p class="soft">Oturum kodu: <b id="groupCode"></b> · <button id="changeCodeBtn" class="link">değiştir</button></p>
+    <p class="hint">Dışa aktarılan dosya depodaki <code>anilar</code> klasörüne eklenir; çocuklar kartlarındaki kodla o grubun balıklarına ulaşır.</p>
   </div>
 
   <div id="toast"></div>

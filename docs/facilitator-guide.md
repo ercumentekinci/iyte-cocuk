@@ -81,9 +81,39 @@ screen on.
 Photos are processed on the phone and never uploaded. Names are optional and appear on screen for
 a few seconds only. Reloading the aquarium page clears all creatures.
 
-## 7. After the session
+## 7. After the session: publish the memories
 
-- Clear all creatures with `Shift` + `⌫` twice, or reload the page.
-- Reload the page to start a new session; a new QR code and session code are generated.
-- Share your notes on the project's GitHub page. The infrastructure can be reused with other
-  themes (space, forest, future city).
+Children can open the group's aquarium from home by scanning the QR code on their card. The
+creatures are published as a static file in the repository.
+
+### Before: prepare the cards
+
+1. Open `kart.html` and enter a four-letter-or-digit group code (e.g. `GUN1`). Use a different
+   code for each group.
+2. Enter the text to print on the card and the number of cards, then press **Yazdır** (Print).
+3. Note the event address shown on the page (`index.html#GUN1`). Open the aquarium page with
+   **this address** on event day; creatures are saved to this card only then.
+
+### During: automatic saving
+
+The aquarium page saves every added creature in the laptop's browser. They return when the page
+is reloaded with the same code. Removing a creature with `⌫` also deletes its saved record.
+
+### After: export
+
+1. Open the facilitator panel with `H`. Check the saved count under "Kayıtlı anılar" and type a
+   group title (e.g. "15 Aralık grubu").
+2. Press **Anıları dışa aktar** (export); `anilar-GUN1.json` is downloaded.
+3. Add the file to the `anilar` folder of the repository: on GitHub, open the folder, choose
+   **Add file → Upload files**, select the file and commit. Within minutes the cards work.
+4. Test by scanning one card with a phone.
+
+Note: memory files are public. Record creature names only, never children's names. To remove a
+fish, delete its entry from the file and update the repository.
+
+## 8. Clearing the screen
+
+- Press `Shift` + `⌫` twice to clear all creatures from the screen. Saved records are kept and
+  return when you reopen the page with the same code.
+- Use a new code for each new group: the "değiştir" (change) link in the panel, or add `#NEWCODE`
+  to the address.
