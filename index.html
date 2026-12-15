@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kâğıttan Okyanusa – Dijital Deniz Dünyası</title>
+  <meta name="description" content="Kâğıttan Okyanusa: çocukların çizimlerini dijital bir okyanusta canlandıran, tarayıcı tabanlı ve sunucusuz kapsayıcı teknoloji atölyesi.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230b4a73'/%3E%3Cpath d='M14 32c8-10 20-12 30-4l8-8v24l-8-8c-10 8-22 6-30-4z' fill='%23ffb545'/%3E%3Ccircle cx='24' cy='29' r='2.5' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="src/styles/ocean.css">
+</head>
+<body>
+  <canvas id="ocean"></canvas>
+
+  <div id="start" class="overlay">
+    <div class="card">
+      <div class="logo">🐟</div>
+      <h1>Kâğıttan Okyanusa</h1>
+      <p class="subtitle">Dijital Deniz Dünyası</p>
+      <button id="startBtn">Başla</button>
+      <p class="hint">Başlayınca ekran tam ekran olur. Telefonla ekrandaki QR kodu okutarak bağlanın. Klavyeden <kbd>H</kbd> ile yardım görün.</p>
+    </div>
+  </div>
+
+  <div id="status" class="pill"><span class="dot"></span><span id="statusText">Bağlanıyor…</span></div>
+
+  <div id="qr" class="panel hidden">
+    <h2>Telefonu bağla</h2>
+    <p>Telefonun Chrome tarayıcısıyla bu kodu okut:</p>
+    <div id="qrCode" class="qr"></div>
+    <p class="code" id="sessionCode"></p>
+    <p class="url" id="sessionUrl"></p>
+    <p class="hint">Kod okutmak yerine telefon bu adresi elle de yazabilir.</p>
+  </div>
+
+  <div id="help" class="panel hidden">
+    <h2>Kolaylaştırıcı kısayolları</h2>
+    <table>
+      <tr><td><kbd>F</kbd></td><td>Tam ekran aç / kapat</td></tr>
+      <tr><td><kbd>H</kbd></td><td>Yardım panelini aç / kapat</td></tr>
+      <tr><td><kbd>S</kbd></td><td>QR kodunu yeniden göster</td></tr>
+      <tr><td><kbd>M</kbd></td><td>Ses aç / kapat</td></tr>
+      <tr><td><kbd>⌫</kbd></td><td>Son eklenen canlıyı çıkar</td></tr>
+      <tr><td><kbd>Shift</kbd> + <kbd>⌫</kbd> ×2</td><td>Tüm canlıları temizle (iki kez basın)</td></tr>
+      <tr><td><kbd>Shift</kbd> + <kbd>D</kbd></td><td>Demo canlı ekle (telefon olmadan deneme)</td></tr>
+      <tr><td>Fare ile tıklama</td><td>Canlıyı selamla</td></tr>
+      <tr><td>Dosya sürükle</td><td>Fotoğraf ya da işlenmiş görsel ekle (yedek yol)</td></tr>
+    </table>
+    <p class="hint">Klavye kısayolları yalnızca bu ekranda çalışır.</p>
+  </div>
+
+  <div id="toast"></div>
+  <button id="soundBtn" class="round" title="Ses (M)" aria-label="Ses">🔇</button>
+  <div id="drop" class="overlay hidden"><div class="card"><h2>Bırakın: canlı okyanusa eklensin</h2></div></div>
+
+  <script src="vendor/peerjs.min.js"></script>
+  <script src="vendor/qrcode.js"></script>
+  <script type="module" src="src/apps/ocean/main.js"></script>
+</body>
+</html>

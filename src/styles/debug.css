@@ -1,0 +1,129 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 24px;
+  background: #f3f6f8;
+  color: #123;
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+header h1 {
+  margin: 0 0 4px;
+  font-size: 24px;
+}
+
+header p,
+section p {
+  margin: 0 0 12px;
+  color: #456;
+}
+
+section {
+  margin-top: 32px;
+}
+
+section h2 {
+  font-size: 19px;
+  margin: 0 0 6px;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.controls label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+}
+
+.controls button {
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: #0b3b5a;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.summary {
+  font-weight: 700;
+}
+
+.summary.bad {
+  color: #b00020;
+}
+
+.summary.good {
+  color: #0a7a3d;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 10px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+  font-size: 13px;
+}
+
+.card .thumbs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.card canvas {
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.card canvas.sprite {
+  background: linear-gradient(#1b6f8a, #072a45);
+}
+
+.card.fail {
+  outline: 2px solid #b00020;
+}
+
+.stages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.stage {
+  background: #fff;
+  border-radius: 12px;
+  padding: 10px;
+  font-size: 13px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+
+.stage canvas {
+  display: block;
+  max-width: 420px;
+  height: auto;
+  border-radius: 6px;
+  margin-top: 6px;
+}
+
+.stage canvas.sprite {
+  background: linear-gradient(#1b6f8a, #072a45);
+}

@@ -1,0 +1,172 @@
+# Kâğıttan Okyanusa – Dijital Deniz Dünyası
+
+Çocukların kâğıt üzerinde boyadıkları ya da çizdikleri deniz canlılarını telefondan çekip,
+büyük ekrandaki ortak bir dijital okyanusta canlandıran, tarayıcı tabanlı ve kendi sunucusu
+olmayan bir kapsayıcı teknoloji atölyesi. İYTE Çocuk Üniversitesi için geliştirilmiştir;
+otistik çocuklar da dahil olmak üzere hiçbir katılımcının bir şey öğrenmek, başarmak ya da
+ispatlamak zorunda olmadığı bir deneyim olarak tasarlanmıştır.
+
+![Okyanus ekranı](docs/images/okyanus.png)
+
+## Nasıl çalışır?
+
+1. **Deniz canlısını seç.** Katılımcı 30 hazır şablondan birini seçip boyar ya da "Serbest Çizim"
+   sayfasına kendi canlısını çizer.
+2. **Dijital dünyaya aktar.** Telefonun Chrome tarayıcısıyla sayfanın fotoğrafı çekilir. Çizim,
+   renkleri ve biçimiyle birlikte bilgisayardaki okyanusa aktarılır. Telefon ekranında canlı,
+   kâğıdın üzerinde kıpırdayarak canlanır (artırılmış gerçeklik).
+3. **Ortak okyanusta buluş.** "Okyanusa Gönder" ile canlı büyük ekrana yüzer; tüm katılımcıların
+   canlıları sakin bir su altı ortamında birlikte yüzmeye başlar.
+
+| Telefon: izleme | Telefon: önizleme | Telefon: gönderildi |
+|---|---|---|
+| ![izleme](docs/images/telefon-izleme.png) | ![önizleme](docs/images/telefon-onizleme.png) | ![başarı](docs/images/telefon-basari.png) |
+
+Her canlı kendi tarzında yüzer: balık kuyruğunu sallar, ahtapot sıkışıp gevşeyerek ilerler,
+denizanası yukarı süzülür, vatoz kanat çırpar, yengeç kumun üzerinde yürür. Şablonla çizilen
+canlıların türü sayfadaki koddan otomatik tanınır; kendi çizimini yapan katılımcı ise
+"Canlın nasıl yüzsün?" sorusunu yanıtlayarak seçimini kendisi yapar.
+
+## Neler gerekiyor?
+
+- Bir dizüstü bilgisayar, Chrome ve ona bağlı bir projeksiyon ya da büyük ekran
+- Arka kameralı bir telefon (Android ya da iPhone) ve telefonun Chrome tarayıcısı
+- Telefondan ve bilgisayardan erişilebilen bir Wi-Fi ağı (internet bağlantılı)
+- Yazıcı: [docs/sablonlar.pdf](docs/sablonlar.pdf) dosyasını A4 kağıda basın
+- Boya kalemleri
+
+## Kurulum
+
+### GitHub Pages ile yayınlama
+
+Proje düz HTML ve JavaScript dosyalarından oluşur; derleme adımı yoktur.
+
+1. Bu depoyu kendi hesabınıza kopyalayın ya da dosyaları yeni bir depoya yükleyin.
+2. GitHub'da **Settings → Pages** altında **Source** olarak *Deploy from a branch*, dal olarak
+   `main` ve klasör olarak `/ (root)` seçin.
+3. Birkaç dakika sonra okyanus ekranı `https://<kullanici>.github.io/<repo>/` adresinden açılır.
+
+QR kodundaki adres sayfanın kendi konumundan üretilir; hangi hesapta yayınlarsanız yayınlayın
+ayar gerektirmez.
+
+### Etkinlik günü
+
+1. Bilgisayarda okyanus sayfasını açın ve **Başla** düğmesine basın (ekran tam ekran olur).
+2. Ekranda bir QR kod ve dört harfli bir oturum kodu görünür.
+3. Telefondan QR kodu okutun (ya da `capture.html#KOD` adresini elle yazın), **Kamerayı Aç** düğmesine basın.
+4. Kağıdı masaya koyun. Telefon ekranındaki kılavuz "Hazır!" deyince büyük düğmeye basın.
+5. Çocuk isterse canlıya bir isim verir ve **Okyanusa Gönder** düğmesine kendisi basar.
+
+Ayrıntılı adımlar, ipuçları ve olası sorunların çözümleri için
+[kolaylaştırıcı kılavuzuna](docs/kolaylastirici-kilavuzu.md) bakın.
+
+### Kolaylaştırıcı kısayolları (okyanus ekranı)
+
+| Tuş | İşlev |
+|---|---|
+| `F` | Tam ekran aç / kapat |
+| `H` | Yardım panelini aç / kapat |
+| `S` | QR kodunu yeniden göster |
+| `M` | Ses aç / kapat (varsayılan kapalı) |
+| `⌫` | Son eklenen canlıyı çıkar |
+| `Shift` + `⌫` (iki kez) | Tüm canlıları temizle |
+| `Shift` + `D` | Demo canlı ekle (telefon olmadan deneme) |
+| Fare ile tıklama | Canlıyı selamla |
+| Dosya sürükleyip bırakma | Fotoğraf ya da işlenmiş görsel ekle (yedek yol) |
+
+## Gizlilik
+
+- Fotoğrafın işlenmesi tamamen telefonun tarayıcısında yapılır. Hiçbir fotoğraf ya da çizim
+  bir sunucuya yüklenmez; proje kendi sunucusunu içermez.
+- Cihazları birbirine bağlayan WebRTC bağlantısı yalnızca iki cihazın birbirini bulması için
+  PeerJS'in ücretsiz genel buluşma servisini kullanır. Bu servis yalnızca bağlantı bilgisi
+  görür; görüntüler doğrudan telefonla bilgisayar arasında, Wi-Fi üzerinden gider.
+- İsim alanı isteğe bağlıdır ve yalnızca okyanus ekranında birkaç saniye görünür; hiçbir yere
+  kaydedilmez.
+
+## Nasıl çalışıyor? (teknik bakış)
+
+```
+index.html              Okyanus ekranı (projeksiyon): fon, hareket stilleri, bağlantı, QR kod
+capture.html            Telefon ekranı: kamera, kağıt bulma, canlı ayıklama, AR, gönderme
+templates.html          31 sayfalık şablon baskısı (PDF olarak kaydedilebilir)
+debug.html              Ayar ve test sayfası: şablon denetimi, fotoğraf aşamaları
+src/core/               Çekirdek: görüntü işleme, bağlantı, sayfa düzeni, ses
+src/themes/ocean/       Okyanus tema paketi: 30 şablon, hareket stilleri, fon
+vendor/                 PeerJS ve qrcode-generator (MIT)
+tests/                  Birim testleri ve uçtan uca test
+docs/                   Kılavuzlar ve şablon PDF'i
+```
+
+- **Kağıdı bulma:** Her sayfanın dört köşesindeki kalın siyah kareler aranır. Sayfanın eğik
+  durması dört noktalı izdüşüm dönüşümüyle düzeltilir.
+- **Renk düzeltme:** Kenar boşluklarındaki kağıt rengi ölçülerek sarı ışıkta bile renkler doğrumuş
+  gibi çıkar.
+- **Canlıyı ayıklama:** Kenarlardan içeri doğru "kağıt rengi" taşınır; ulaşılamayan bölgeler canlı
+  sayılır. Böylece canlının içindeki beyazlıklar (göz, karın) korunur, çizgideki küçük boşluklar
+  kapatılır.
+- **Tür kodu:** Her şablonun altında beş karelik bir şerit vardır; telefon bu şeridi okuyarak türü
+  ve hareket stilini belirler.
+- **Tema paketleri:** Çekirdek temadan bağımsızdır. Uzay, orman ya da geleceğin şehri,
+  `src/themes/` altına aynı arayüze sahip yeni bir paket olarak eklenebilir (bkz. `src/themes/ocean/index.js`).
+
+Bağlantı için iki cihazın da internete açık olması gerekir; bunun nedeni tarayıcıların birbirini
+bulabilmesidir. Bazı misafir ağları cihazların birbirini görmesini engeller; bu durumda telefonun
+hotspot'u ya da sürükle-bırak yedek yolu kullanılır. Ayrıntılar kılavuzdadır.
+
+## Test
+
+```bash
+npm test            # Görüntü işleme birim testleri (Node 20+)
+```
+
+`debug.html` sayfası şablonları telefonun kullandığı işlem hattından geçirir ve gerçek bir
+fotoğrafın tüm aşamalarını gösterir. Telefonu sahte bir kamerayla sınamak için
+[tests/e2e](tests/e2e/README.md) klasörüne bakın.
+
+## Katkı ve lisans
+
+- Yazılım: [MIT Lisansı](LICENSE)
+- Şablon çizimleri: [CC BY 4.0](LICENSE-TEMPLATES) — istediğiniz gibi basabilir, paylaşabilir, uyarlayabilirsiniz.
+- PeerJS ve qrcode-generator MIT lisanslıdır (`vendor/`).
+
+Kavram, QuiverVision'ın Digital Aquarium ürününden esinlenmiştir.
+
+---
+
+# Paper to Ocean – Digital Sea World (English)
+
+A browser-based, serverless inclusive technology workshop: children color or draw a sea
+creature on paper, a phone photographs it, and the drawing comes alive on a big shared
+digital aquarium. Built for the İYTE Children's University (Türkiye) and designed so that
+no participant has to learn, achieve, or prove anything.
+
+1. **Pick a creature** from 30 printable templates, or draw your own on the blank sheet.
+2. **Bring it to the digital world** by photographing the sheet with Chrome on a phone. The
+   drawing is extracted with its colors and shape and appears on the laptop's aquarium; on the
+   phone it animates on top of the paper (AR).
+3. **Meet in the shared ocean:** every participant's creature swims together on the big screen,
+   each in its own style.
+
+## Requirements
+
+Laptop with Chrome and a projector, a phone with Chrome (Android or iPhone), a Wi-Fi network
+with internet access on both devices, and a printer for [the template sheets](docs/sablonlar.pdf).
+See the [facilitator guide](docs/facilitator-guide.md) for the full run of show.
+
+## Deploy on GitHub Pages
+
+No build step. Push the repository to GitHub, then **Settings → Pages → Deploy from a branch →
+`main` / `(root)**. The aquarium runs at `https://<user>.github.io/<repo>/`; the QR code URL is
+derived from the page's own address, so nothing needs configuring.
+
+## Privacy
+
+Photos are processed entirely on the phone; nothing is uploaded and the project has no server
+of its own. WebRTC peer discovery uses PeerJS's free public signaling service, which only sees
+connection metadata; images travel directly between the phone and the laptop.
+
+## License
+
+MIT for the software, CC BY 4.0 for the template artwork. See `LICENSE` and
+`LICENSE-TEMPLATES`. Concept inspired by QuiverVision's Digital Aquarium.

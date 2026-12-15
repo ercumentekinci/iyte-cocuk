@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ayar ve test – Kâğıttan Okyanusa</title>
+  <link rel="stylesheet" href="src/styles/debug.css">
+</head>
+<body>
+  <header>
+    <h1>Ayar ve test sayfası</h1>
+    <p>Bu sayfa kolaylaştırıcılar içindir: şablonların ve fotoğraf işlem hattının doğruluğunu gösterir. Etkinlikte kullanılmaz.</p>
+  </header>
+
+  <section>
+    <h2>1. Şablon denetimi</h2>
+    <p>Her şablon, telefonun kullandığı işlem hattundan geçirilir. Kod doğru okunmalı ve çizim içi boş kalmadan çıkmalı.</p>
+    <div class="controls">
+      <button id="lint">Denetimi çalıştır</button>
+      <label>Piksel/mm <input id="lintppm" type="range" min="2" max="6" step="0.5" value="3.8"></label>
+      <span id="lintSummary" class="summary"></span>
+    </div>
+    <div id="lintResults" class="grid"></div>
+  </section>
+
+  <section>
+    <h2>2. Fotoğraf denetimi</h2>
+    <p>Telefonla çekilmiş bir A4 fotoğrafını seçin. Köşe işaretleri bulunur, sayfa düzleştirilir ve canlı ayıklanır.</p>
+    <div class="controls">
+      <label>Dosya <input id="photo" type="file" accept="image/*"></label>
+      <label>Koyu eşiği <input id="dark" type="range" min="0.2" max="0.6" step="0.01" value="0.36"><output id="darkOut">0.36</output></label>
+      <label>Mürekkep eşiği <input id="ink" type="range" min="0.08" max="0.35" step="0.01" value="0.2"><output id="inkOut">0.2</output></label>
+      <label>Boşluk kapatma <input id="close" type="range" min="0" max="6" step="1" value="3"><output id="closeOut">3</output></label>
+    </div>
+    <div id="stages" class="stages"></div>
+    <p id="timing" class="summary"></p>
+  </section>
+
+  <script src="vendor/qrcode.js"></script>
+  <script type="module" src="src/apps/debug/main.js"></script>
+</body>
+</html>

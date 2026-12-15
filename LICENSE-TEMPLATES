@@ -1,0 +1,22 @@
+ŞABLON ÇİZİMLERİ – LİSANS BİLDİRİMİ / TEMPLATE ARTWORK – LICENSE NOTICE
+
+Kapsam / Scope:
+  src/themes/ocean/templates.js içindeki 30 deniz canlısının çizgisel çizimleri,
+  docs/sablonlar.pdf ve bunlardan türetilen baskı sayfaları.
+
+Lisans / License: Creative Commons Atıf 4.0 Uluslararası (CC BY 4.0)
+  https://creativecommons.org/licenses/by/4.0/deed.tr
+  https://creativecommons.org/licenses/by/4.0/
+
+İstediğiniz gibi serbestçe paylaşabilir, uyarlayabilir ve ticari olarak kullanabilirsiniz;
+yalnızca aşağıdaki atfı vermeniz gerekir:
+
+  Atıf / Attribution: "Kâğıttan Okyanusa – Dijital Deniz Dünyası", İYTE Çocuk Üniversitesi,
+  https://github.com/ercumentekinci/kagittan-okyanusa (CC BY 4.0)
+
+Değişiklik yaptıysanız bunu belirtin. Lisansın tam metni yukarıdaki adreste bulunur.
+You are free to share and adapt the material for any purpose, including commercially, as long
+as you give the attribution above and indicate if changes were made.
+
+Bu lisans yazılım kodunu kapsamaz; kod MIT Lisansı ile yayımlanır (LICENSE dosyasına bakın).
+This license does not cover the software, which is released under the MIT License.

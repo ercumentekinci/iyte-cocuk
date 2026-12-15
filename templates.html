@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Şablonlar – Kâğıttan Okyanusa</title>
+  <link rel="stylesheet" href="src/styles/templates.css">
+</head>
+<body>
+  <div class="toolbar no-print">
+    <strong>Şablon baskısı</strong>
+    <span>Bu sayfayı Chrome'da açın, Yazdır → "PDF olarak kaydet" ya da A4 kağıda basın. Ölçek %100, kenar boşlukları "Yok" olsun.</span>
+    <button onclick="window.print()">Yazdır</button>
+  </div>
+  <main id="sheets"></main>
+  <script type="module">
+    import { creatures } from './src/themes/ocean/templates.js';
+    import { SHEET, LAYOUT, codeBits, FREE_CODE } from './src/core/pagelayout.js';
+
+    const mm = (v) => `${v}mm`;
+    const pct = (v) => `${(v * 100).toFixed(3)}%`;
+
+    function makeSheet({ name, code, svg }) {
+      const s = document.createElement('section');
+      s.className = 'sheet';
+      const inset = SHEET.markInsetMM;
+      const size = SHEET.markSizeMM;
+      for (const [x, y] of [
+        [inset, inset],
+        [SHEET.widthMM - inset - size, inset],
+        [SHEET.widthMM - inset - size, SHEET.heightMM - inset - size],
+        [inset, SHEET.heightMM - inset - size],
+      ]) {
+        const m = document.createElement('div');
+        m.className = 'mark';
+        m.style.left = mm(x);
+        m.style.top = mm(y);
+        s.appendChild(m);
+      }
+      const content = document.createElement('div');
+      content.className = 'content';
+      content.style.left = mm(inset + size);
+      content.style.top = mm(inset + size);
+      content.style.width = mm(SHEET.widthMM - 2 * (inset + size));
+      content.style.height = mm(SHEET.heightMM - 2 * (inset + size));
+      if (svg) {
+        const img = document.createElement('img');
+        img.className = 'drawing';
+        img.alt = name;
+        img.style.left = pct(LAYOUT.draw.u0);
+        img.style.top = pct(LAYOUT.draw.v0);
+        img.style.width = pct(LAYOUT.draw.u1 - LAYOUT.draw.u0);
+        img.style.height = pct(LAYOUT.draw.v1 - LAYOUT.draw.v0);
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        content.appendChild(img);
+      }
+      const title = document.createElement('div');
+      title.className = 'name';
+      title.style.top = pct(LAYOUT.name.vCenter);
+      title.textContent = name;
+      content.appendChild(title);
+      const codeEl = document.createElement('div');
+      codeEl.className = 'code';
+      codeBits(code).forEach((bit) => {
+        const c = document.createElement('span');
+        c.className = bit ? 'cell on' : 'cell';
+        c.style.width = mm(LAYOUT.code.cellW * 158);
+        c.style.height = mm(LAYOUT.code.cellH * 245);
+        c.style.marginRight = mm(LAYOUT.code.gapW * 158);
+        codeEl.appendChild(c);
+      });
+      codeEl.style.bottom = mm((1 - LAYOUT.code.v1) * 245);
+      content.appendChild(codeEl);
+      s.appendChild(content);
+      return s;
+    }
+
+    // ?only=ahtapot,balik yalnızca seçilen şablonları, ?color=%23f28c28 renklendirilmiş sürümleri gösterir
+    const params = new URLSearchParams(location.search);
+    const only = params.get('only');
+    const color = params.get('color');
+    let list = creatures;
+    if (only) list = list.filter((c) => only.split(',').includes(c.id));
+    const sheets = document.getElementById('sheets');
+    for (const c of list) {
+      sheets.appendChild(makeSheet({ name: c.name, code: c.code, svg: color ? c.svg.replace(/fill="#fff"/g, `fill="${color}"`) : c.svg }));
+    }
+    if (!only) sheets.appendChild(makeSheet({ name: 'Serbest Çizim', code: FREE_CODE, svg: null }));
+    // ?bare=1 yalnızca sayfaları gösterir (ekran görüntüsü ve test için)
+    if (params.has('bare')) document.body.classList.add('bare');
+    window.__sheetsReady = true;
+  </script>
+</body>
+</html>
