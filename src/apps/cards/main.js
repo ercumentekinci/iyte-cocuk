@@ -1,7 +1,13 @@
 // Anı kartı hazırlama sayfası: bir grup kodu için basılacak kartları üretir.
+// Hazır bağlantı: kart.html?code=GUN1&title=1.%20Grup&count=15&color=turkuaz
+
+import { memoriesUrl, eventUrl, canPrintCards, cardPreset } from './links.js';
 
 const $ = (id) => document.getElementById(id);
-const base = location.pathname.replace(/[^/]*$/, '');
+const printable = canPrintCards(location.protocol, location.hostname);
+
+const FISH_SVG = `<svg class="fish" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 32c9-12 23-14 34-5l10-9v28l-10-9c-11 9-25 7-34-5z" fill="#ffd27a"/><circle cx="22" cy="29" r="3" fill="#072a45"/></svg>`;
+const WAVE_SVG = `<svg class="wave" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H100V3C88 8 75 0 62 4S38 8 25 3 8 0 0 4Z"/></svg>`;
 
 function currentCode() {
   return $('code').value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
@@ -18,23 +24,42 @@ function qrSvg(url) {
   }
 }
 
+function cardHtml(svg) {
+  return `
+    <div class="band">
+      <span class="bubble b1"></span><span class="bubble b2"></span><span class="bubble b3"></span>
+      ${FISH_SVG}
+      <h2>Kâğıttan Okyanusa</h2>
+      <p class="sub">Dijital Deniz Dünyası</p>
+      ${WAVE_SVG}
+    </div>
+    <div class="group"></div>
+    <div class="name-line"><span>Balığımın adı:</span><i></i></div>
+    <p class="text">Balığın seni evde bekliyor! Telefonunun kamerasıyla kodu okut, grubunun okyanusu açılsın. Alttaki şeritte balığına dokun, o parlasın.</p>
+    <div class="qr">${svg}</div>
+    <div class="url"></div>
+    <div class="footer">İYTE Çocuk Üniversitesi</div>`;
+}
+
 function render() {
   const code = currentCode();
   const ok = /^[A-Z0-9]{4}$/.test(code);
   $('warn').classList.toggle('hidden', ok);
-  $('printBtn').disabled = !ok;
-  const memoriesUrl = ok ? location.origin + base + 'anilar.html#g=' + code : '';
-  const eventUrl = ok ? location.origin + base + 'index.html#' + code : '';
-  $('eventUrl').textContent = eventUrl;
-  $('eventUrl').href = eventUrl;
+  $('originWarn').classList.toggle('hidden', printable);
+  $('printBtn').disabled = !ok || !printable;
+  const memories = ok ? memoriesUrl(location.origin, location.pathname, code) : '';
+  const event = ok ? eventUrl(location.origin, location.pathname, code) : '';
+  $('eventUrl').textContent = event;
+  $('eventUrl').href = event;
 
   const pages = $('pages');
   pages.innerHTML = '';
   if (!ok) return;
   const title = $('title').value.trim();
+  const color = $('color').value;
   const count = Math.max(1, Math.min(60, parseInt($('count').value, 10) || 1));
-  const svg = qrSvg(memoriesUrl);
-  const shortUrl = memoriesUrl.replace(/^https?:\/\//, '');
+  const svg = qrSvg(memories);
+  const shortUrl = memories.replace(/^https?:\/\//, '');
   for (let i = 0; i < count; i++) {
     if (i % 4 === 0) {
       const page = document.createElement('section');
@@ -42,22 +67,22 @@ function render() {
       pages.appendChild(page);
     }
     const card = document.createElement('div');
-    card.className = 'card';
-    card.innerHTML = `
-      <div class="logo">🐟</div>
-      <h2>Kâğıttan Okyanusa</h2>
-      <div class="group"></div>
-      <p class="text">Balığın seni evde bekliyor! Telefonunun kamerasıyla bu kodu okut ve grubunuzun okyanusunu aç.</p>
-      <div class="qr">${svg}</div>
-      <div class="url"></div>
-      <div class="footer">Dijital Deniz Dünyası · İYTE Çocuk Üniversitesi</div>`;
+    card.className = `card c-${color}`;
+    card.innerHTML = cardHtml(svg);
     card.querySelector('.group').textContent = title;
-    card.querySelector('.url').textContent = 'Kod okutmak yerine: ' + shortUrl;
+    card.querySelector('.group').classList.toggle('hidden', !title);
+    card.querySelector('.url').textContent = shortUrl;
     pages.lastElementChild.appendChild(card);
   }
 }
 
-for (const id of ['code', 'title', 'count']) $(id).addEventListener('input', render);
+const preset = cardPreset(location.search);
+if (preset.code) $('code').value = preset.code;
+if (preset.title) $('title').value = preset.title;
+$('count').value = preset.count;
+$('color').value = preset.color;
+
+for (const id of ['code', 'title', 'count', 'color']) $(id).addEventListener('input', render);
 $('printBtn').addEventListener('click', () => window.print());
 $('copyBtn').addEventListener('click', async () => {
   try {
@@ -68,7 +93,6 @@ $('copyBtn').addEventListener('click', async () => {
     /* panoya erişilemedi */
   }
 });
-// ?code=GUN1 ile doğrudan açılabilir
-const preset = new URLSearchParams(location.search).get('code');
-if (preset) $('code').value = preset;
 render();
+// Testler için salt okunur erişim
+window.__cardsDebug = { printable, cards: () => document.querySelectorAll('.card').length, pages: () => document.querySelectorAll('.page').length };

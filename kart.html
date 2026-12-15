@@ -12,12 +12,20 @@
     <p>Her grup için kartlar önceden basılır. Çocuklar evde karttaki kodu okutarak grubun okyanusunu açar.</p>
     <div class="fields">
       <label>Oturum (grup) kodu <input id="code" maxlength="4" placeholder="Örn. GUN1" autocomplete="off"></label>
-      <label>Kart üzerindeki yazı <input id="title" maxlength="40" placeholder="Örn. 15 Aralık grubu" autocomplete="off"></label>
+      <label>Kart üzerindeki yazı <input id="title" maxlength="40" placeholder="Örn. 1. Grup · 16 Aralık 2026" autocomplete="off"></label>
       <label>Kart sayısı <input id="count" type="number" min="1" max="60" value="15"></label>
+      <label>Kart rengi
+        <select id="color">
+          <option value="turkuaz">Turkuaz</option>
+          <option value="mercan">Mercan</option>
+          <option value="mor">Mor</option>
+        </select>
+      </label>
       <button id="printBtn">Yazdır</button>
     </div>
     <p class="note">Etkinlik günü okyanus ekranını <b>bu adresle</b> açın; yoksa balıklar bu karta kaydedilmez:<br><a id="eventUrl" target="_blank" rel="noopener"></a> <button id="copyBtn" class="small">Adresi kopyala</button></p>
     <p id="warn" class="warn hidden">Kod 4 harf ya da rakam olmalı.</p>
+    <p id="originWarn" class="origin-warn hidden">Bu sayfa bilgisayardaki yerel bir adresten açıldı. Buradan basılan kartlardaki QR kod evde çalışmaz. Kartları GitHub Pages adresinden açıp basın.</p>
   </div>
   <main id="pages"></main>
   <script src="vendor/qrcode.js"></script>
