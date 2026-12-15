@@ -79,6 +79,8 @@ async function load() {
 
 function add(rec, img) {
   const c = theme.movement.createCreature({ id: rec.id, type: rec.type, style: rec.style, name: rec.name, img, world: world() });
+  // Şeritte balık henüz eklenmeden seçilmiş olabilir
+  c.highlight = c.id === state.selected;
   state.creatures.push(c);
   return c;
 }
@@ -191,5 +193,5 @@ window.addEventListener('resize', resize);
 resize();
 requestAnimationFrame(frame);
 // Testler için salt okunur erişim
-window.__memoriesDebug = { count: () => state.creatures.length, selected: () => state.selected };
+window.__memoriesDebug = { count: () => state.creatures.length, selected: () => state.selected, highlighted: () => state.creatures.filter((c) => c.highlight).map((c) => c.id) };
 start();

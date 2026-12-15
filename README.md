@@ -68,7 +68,7 @@ Ayrıntılı adımlar, ipuçları ve olası sorunların çözümleri için
 | `H` | Yardım panelini aç / kapat |
 | `S` | QR kodunu yeniden göster |
 | `M` | Ses aç / kapat (varsayılan kapalı) |
-| `⌫` | Son eklenen canlıyı çıkar |
+| `⌫` | Son eklenen canlıyı çıkar (kaydı da kalıcı olarak silinir) |
 | `Shift` + `⌫` (iki kez) | Ekranı temizle (kayıtlar silinmez) |
 | `Shift` + `D` | Demo canlı ekle (telefon olmadan deneme; kaydedilmez) |
 | Fare ile tıklama | Canlıyı selamla |

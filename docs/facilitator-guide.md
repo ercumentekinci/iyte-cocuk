@@ -22,6 +22,9 @@ A ten-minute read for anyone running the workshop for the first time.
    laptop's status should change to "Telefon bağlı" (phone connected).
 3. Add a few demo creatures with `Shift` + `D` to preview the motion. Demo creatures are not
    saved, so they disappear on reload.
+4. A real test capture from the phone is saved under the group's code and would end up in the
+   evening export. Before the children arrive, press **Kayıtları sil** twice in the `H` panel; it
+   should read "Henüz kayıt yok".
 
 If the phone says "Bağlantı kurulamadı" (could not connect), the network may be isolating devices
 from each other (common on guest networks). Use one of the **fallbacks in section 5**.
@@ -39,8 +42,10 @@ Every child follows the same three steps, always in the same order. Predictabili
    (Send to the ocean) themselves. The phone says "Look at the big screen!" and the creature
    appears on the projector.
 
-At the end, all creatures swim together. Remove them one by one with `⌫`, or simply leave the
-screen on.
+At the end, all creatures swim together; leave the screen on. **Do not use `⌫` to close:** it
+removes the last-added creature and permanently deletes its saved record, so that fish never
+reaches the memories page. Use it only to undo a bad capture right away. To clear the screen, press
+`Shift` + `⌫` twice; that keeps the records.
 
 ## 3. Tips for autistic children
 

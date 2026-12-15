@@ -7,6 +7,7 @@ import { findMarks, warp, extractCreature, readCode } from '../../core/vision.js
 import { fileToCanvas, readCanvas, cropToCanvas, svgToImage, makeCanvas, downloadBuffer } from '../../core/browser.js';
 import { renderPage } from '../../core/sheet.js';
 import { createAmbience } from '../../core/sound.js';
+import { newestCreature } from './newest.js';
 import { saveCreature, deleteCreature, loadSession, clearSession, imageFromRecord, buildExport, exportFileName } from '../../core/store.js';
 
 const $ = (id) => document.getElementById(id);
@@ -17,7 +18,7 @@ const PAGE_W = 600;
 const PAGE_H = Math.round((600 * 245) / 158);
 const DEMO_COLORS = ['#f28c28', '#e05a6b', '#6fb1e0', '#7bc47f', '#c084d6', '#f2c14e', '#5fb3a1'];
 
-const state = { scene: null, creatures: [], pending: null, host: null, clearArmed: 0, nextId: 1, session: '', saved: 0, deleteArmed: 0 };
+const state = { scene: null, creatures: [], pending: null, host: null, clearArmed: 0, nextId: 1, session: '', saved: 0, deleteArmed: 0, hostStarts: 0 };
 
 /** Dosya içeriğini (görsel) kaydedilebilir base64 metnine çevirir. */
 function base64FromBuffer(buffer) {
@@ -68,26 +69,38 @@ function showQr(code) {
   $('qr').classList.remove('hidden');
 }
 
+// Tek bir yeniden başlatma zamanlayıcısı: arka arkaya gelen hatalar (Wi-Fi kopunca önce 'network',
+// ardından 'unavailable-id') iki ayrı bağlantı zinciri başlatmasın. Yeni bağlantı kurulmadan önce
+// eskisi her zaman kapatılır.
+let restartTimer = null;
+function restartHost(code, delay, retrying) {
+  clearTimeout(restartTimer);
+  restartTimer = setTimeout(() => {
+    restartTimer = null;
+    if (state.host) state.host.destroy();
+    state.host = null;
+    startHost(code, retrying);
+  }, delay);
+}
+
 function startHost(code, retrying = false) {
+  state.hostStarts++;
   if (!retrying) setStatus('Buluşma servisine bağlanıyor…');
-  state.host = createHost({
+  const host = createHost({
     code,
     onStatus(s, e) {
+      if (state.host !== host) return; // kapatılmış eski bağlantının olayları
       if (s === 'online') {
         setStatus('Telefon bekleniyor');
         showQr(code);
       } else if (e && e.type === 'unavailable-id') {
         // Kod hâlâ kullanımda (az önce yenilenen sayfa ya da açık başka bir sekme). Kod asla
         // kendiliğinden değişmez: kayıtlar ve kartlar bu koda bağlıdır. Aynı kodla yeniden denenir.
-        state.host.destroy();
         setStatus('Kod hâlâ kullanımda (başka bir sekme açık olabilir), yeniden deneniyor…', 'bad');
-        setTimeout(() => startHost(code, true), 4000);
+        restartHost(code, 4000, true);
       } else {
-        setStatus('Bağlantı servisine ulaşılamadı. İnterneti kontrol edin; tekrar deneleniyor…', 'bad');
-        setTimeout(() => {
-          if (state.host) state.host.destroy();
-          startHost(code);
-        }, 5000);
+        setStatus('Bağlantı servisine ulaşılamadı. İnterneti kontrol edin; yeniden deneniyor…', 'bad');
+        restartHost(code, 5000, false);
       }
     },
     onPhone() {
@@ -116,6 +129,7 @@ function startHost(code, retrying = false) {
       handleIncoming(buffer);
     },
   });
+  state.host = host;
 }
 
 async function handleIncoming(buffer) {
@@ -322,8 +336,10 @@ window.addEventListener('keydown', (e) => {
           toast('Ekranı temizlemek için bir kez daha basın');
         }
       } else {
-        const c = state.creatures.pop();
+        // Dizi derinliğe göre sıralı: en son eklenen canlı kimlik numarasından bulunur
+        const c = newestCreature(state.creatures);
         if (c) {
+          state.creatures = state.creatures.filter((x) => x !== c);
           toast(`${c.name || theme.creatureById(c.type)?.name || 'Canlı'} okyanustan çıktı`);
           // Ekrandan çıkarılan canlının kaydı da silinir; yoksa yenilemede geri gelirdi
           if (state.session) deleteCreature(state.session, c.id).then(updateSavedCount).catch(() => {});
@@ -413,6 +429,12 @@ resize();
 requestAnimationFrame(frame);
 state.session = sessionCode();
 startHost(state.session);
+// Adres çubuğunda yalnızca kod değiştirilirse (#GUN1 → #GUN2) tarayıcı sayfayı yenilemez;
+// kayıtlar eski koda gitmesin diye sayfa yeni kodla baştan açılır.
+window.addEventListener('hashchange', () => {
+  const code = normalizeCode(location.hash.slice(1));
+  if (code && code !== state.session) location.reload();
+});
 $('groupCode').textContent = state.session;
 $('exportBtn').addEventListener('click', exportMemories);
 $('changeCodeBtn').addEventListener('click', changeSessionCode);
@@ -430,7 +452,7 @@ $('clearSavedBtn').addEventListener('click', async () => {
 });
 restoreSession();
 // Testler için salt okunur erişim
-window.__oceanDebug = { count: () => state.creatures.length, session: () => state.session };
+window.__oceanDebug = { count: () => state.creatures.length, session: () => state.session, hostStarts: () => state.hostStarts };
 
 // Test ve ekran görüntüsü için: ?nostart başlangıç ekranını atlar, ?demo=N N adet demo canlı ekler
 const params = new URLSearchParams(location.search);

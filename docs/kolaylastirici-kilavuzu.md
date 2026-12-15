@@ -22,6 +22,9 @@ Bu kılavuz, etkinliği ilk kez yürütecek olanlar için hazırlanmıştır. Ta
    "`Telefon bağlı`" olarak değişir.
 3. Deneme için `Shift` + `D` ile birkaç demo canlı ekleyip hareketleri izleyin. Demo canlılar
    kaydedilmez; sayfayı yenileyince kaybolmaları normaldir.
+4. Telefonla gerçek bir deneme çekimi yaptıysanız o canlı grubun koduna kaydedilir ve akşam anılara
+   karışır. Çocuklar gelmeden `H` panelinde **Kayıtları sil** düğmesine iki kez basın; panelde
+   "Henüz kayıt yok" yazmalı.
 
 Telefon "Bağlantı kurulamadı" diyorsa ağ, cihazların birbirini görmesini engelliyor olabilir
 (misafir ağlarında sık görülür). Bu durumda **Bölüm 5'teki yedek yolları** kullanın.
@@ -39,8 +42,10 @@ Her çocuk için aynı üç adım izlenir; sıranın hep aynı olması öngörü
 3. **Gönder (yarım dk).** Çocuk isterse isim yazabilir (zorunlu değildir) ve **Okyanusa Gönder**
    düğmesine kendisi basar. Telefon "**Büyük ekrana bak!**" der; canlı büyük ekranda belirir.
 
-Oturum sonunda tüm canlılar birlikte yüzer. Kapanış için isterseniz `⌫` tuşuyla son canlıdan
-başlayarak çıkabilir ya da ekranı açık bırakabilirsiniz.
+Oturum sonunda tüm canlılar birlikte yüzer; kapanışta ekranı açık bırakın. **Kapanışta `⌫` tuşunu
+kullanmayın:** `⌫` son eklenen canlıyı çıkarır ve kaydını da kalıcı olarak siler; o balık anılara
+giremez. Yalnızca hatalı bir çekimi hemen geri almak için kullanın. Ekranı temizlemek gerekirse
+`Shift` + `⌫` tuşuna iki kez basın; bu kayıtları silmez.
 
 ## 3. Otistik çocuklar için ipuçları
 
