@@ -21,10 +21,68 @@ body {
 
 #ocean {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
   width: 100%;
   height: 100%;
   display: block;
+}
+
+/* Bulma şeridi: her balığın küçük resmi ve ismi; dokununca balık okyanusta parlar */
+.strip {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  gap: 8px;
+  max-height: 25vh;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  background: linear-gradient(180deg, #0a3556 0%, #062238 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.fishbtn {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 76px;
+  padding: 6px 4px;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--paper);
+  font: inherit;
+  cursor: pointer;
+  scroll-snap-align: center;
+}
+
+.fishbtn img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+}
+
+.fishbtn span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.fishbtn[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: rgba(255, 181, 69, 0.22);
+  box-shadow: 0 0 14px rgba(255, 210, 110, 0.55);
 }
 
 header {
@@ -82,7 +140,7 @@ header {
 .hint {
   position: fixed;
   left: 50%;
-  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(var(--strip-h, 0px) + 14px + env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);
   margin: 0;
   padding: 8px 14px;

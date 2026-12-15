@@ -61,6 +61,8 @@ export function createCreature({ id, type, style, name, img, world, depth = rnd(
     sx: 1,
     sy: 1,
     greet: 0,
+    highlight: false, // anılar sayfasında seçili balık
+    hl: 0, // vurgunun yumuşak geçişi (0..1)
     bubbles: [],
   };
 }
@@ -79,6 +81,7 @@ export function updateCreature(c, dt, world, t) {
   c.age += dt;
   c.enter = easeOutCubic(Math.min(1, c.age / 1.4));
   if (c.greet > 0) c.greet = Math.max(0, c.greet - dt);
+  c.hl += ((c.highlight ? 1 : 0) - c.hl) * Math.min(1, dt * 4);
   const p = STYLE_PARAMS[c.style] || STYLE_PARAMS.fish;
   const b = bounds(c, world);
   const ph = c.phase;
@@ -223,7 +226,7 @@ export function separate(a, b, dt) {
 /** Canlıyı çizer. Giriş animasyonu, isim etiketi ve selamlama burada işlenir. */
 export function drawCreature(ctx, c, t, world) {
   const e = c.enter;
-  const scale = c.scale * (0.55 + 0.45 * e) * (1 + (c.greet > 0 ? Math.sin(c.greet * 20) * 0.04 * c.greet : 0));
+  const scale = c.scale * (0.55 + 0.45 * e) * (1 + (c.greet > 0 ? Math.sin(c.greet * 20) * 0.04 * c.greet : 0)) * (1 + 0.3 * c.hl);
   const alpha = c.alphaBase * e;
   const yOff = (1 - e) * 40 * (refHeight(world) / 1080);
 
@@ -235,6 +238,11 @@ export function drawCreature(ctx, c, t, world) {
   ctx.translate(c.x, c.y + yOff);
   ctx.rotate(c.rot);
   ctx.scale(c.faceX * c.sx, c.sy);
+  if (c.hl > 0.01) {
+    // Seçili balığın çevresinde altın sarısı parıltı
+    ctx.shadowColor = 'rgba(255, 220, 120, 0.95)';
+    ctx.shadowBlur = 28 * (refHeight(world) / 1080) * c.hl * (0.85 + 0.15 * Math.sin(t * 3));
+  }
   ctx.drawImage(c.img, (-c.img.width * scale) / 2, (-c.img.height * scale) / 2, c.img.width * scale, c.img.height * scale);
   ctx.restore();
 
@@ -261,9 +269,10 @@ export function drawCreature(ctx, c, t, world) {
   // dokunulduğunda ise birkaç saniye görünür.
   const persistent = !!world.persistentNames;
   const showName = !!c.name && (persistent ? c.age > 0.8 : c.age < 7);
-  const tapped = !!c.name && t < (c.showNameUntil || 0);
+  const tapped = !!c.name && (c.highlight || t < (c.showNameUntil || 0));
   if (showName || tapped) {
-    const a = persistent ? Math.min(1, (c.age - 0.8) / 0.6) : Math.min(1, c.age / 0.6) * Math.min(1, (7 - c.age) / 1.2);
+    // Dokunulan ya da seçilen canlının ismi tam görünür (yaşına bakılmaz)
+    const a = tapped ? 1 : persistent ? Math.min(1, (c.age - 0.8) / 0.6) : Math.min(1, c.age / 0.6) * Math.min(1, (7 - c.age) / 1.2);
     const K = refHeight(world) / 1080;
     const fontSize = Math.max(12, Math.round(18 * K + 4));
     const h = Math.round(34 * K + 8);

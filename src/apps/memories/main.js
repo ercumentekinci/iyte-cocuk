@@ -1,9 +1,11 @@
 // Anılar sayfası: bir grubun kayıtlı balıklarını yükler ve aynı okyanusta yüzdürür.
 // Evden açılır; kamera ya da cihazlar arası bağlantı gerekmez, her tarayıcıda çalışır.
 // Adres: anilar.html#g=GRUPKODU (isteğe bağlı &c=CANLIKODU ile bir balık öne çıkar)
+// Alttaki şeritte her balığın küçük resmi ve ismi durur; dokunulan balık büyür ve parlar.
 
 import { theme } from '../../themes/ocean/index.js';
 import { validateExport, imageFromRecord } from '../../core/store.js';
+import { stripLabel } from './strip.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('ocean');
@@ -14,11 +16,15 @@ const group = (params.get('g') || '').toUpperCase();
 const focusId = params.get('c') || '';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const state = { scene: null, creatures: [], names: true };
+const state = { scene: null, creatures: [], names: true, selected: null };
 
+/** Okyanus, alttaki şeridin üstünde kalan alanı kaplar; dipteki canlılar şeridin altında kalmaz. */
 function resize() {
+  const strip = $('strip');
+  const stripH = strip.classList.contains('hidden') ? 0 : strip.offsetHeight;
+  document.documentElement.style.setProperty('--strip-h', stripH + 'px');
   const w = window.innerWidth;
-  const h = window.innerHeight;
+  const h = Math.max(200, window.innerHeight - stripH);
   canvas.width = Math.round(w * DPR);
   canvas.height = Math.round(h * DPR);
   canvas.style.width = w + 'px';
@@ -84,6 +90,43 @@ function banner(text) {
   setTimeout(() => el.classList.add('fade'), 6000);
 }
 
+// ---------- Bulma şeridi ----------
+
+function buildStrip(records) {
+  const strip = $('strip');
+  strip.innerHTML = '';
+  for (const rec of records) {
+    const btn = document.createElement('button');
+    btn.className = 'fishbtn';
+    btn.dataset.id = rec.id;
+    btn.setAttribute('aria-pressed', 'false');
+    const img = document.createElement('img');
+    img.alt = '';
+    img.src = `data:${rec.mime || 'image/png'};base64,${rec.data}`;
+    const label = document.createElement('span');
+    label.textContent = stripLabel(rec, theme.creatureById);
+    btn.append(img, label);
+    btn.addEventListener('click', () => select(rec.id));
+    strip.appendChild(btn);
+  }
+  strip.classList.remove('hidden');
+}
+
+/** Tek bir balığı seçer; aynı balığa yeniden dokunmak seçimi kaldırır. */
+function select(id) {
+  const next = id && id !== state.selected ? id : null;
+  state.selected = next;
+  for (const c of state.creatures) {
+    c.highlight = c.id === next;
+    if (c.highlight) c.greet = 2;
+  }
+  for (const btn of $('strip').children) {
+    const on = btn.dataset.id === next;
+    btn.setAttribute('aria-pressed', String(on));
+    if (on) btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  }
+}
+
 async function start() {
   const payload = await load();
   if (!payload) return;
@@ -92,6 +135,8 @@ async function start() {
   $('subtitle').textContent = `${payload.creatures.length} balık · Kâğıttan Okyanusa`;
   document.title = `${title} – Kâğıttan Okyanusa`;
   $('loading').classList.add('hidden');
+  buildStrip(payload.creatures);
+  resize();
 
   // Öne çıkarılan balık (varsa) ilk gelir, sonra diğerleri
   const list = payload.creatures.slice().sort((a, b) => (a.id === focusId ? -1 : 0) - (b.id === focusId ? -1 : 0));
@@ -101,26 +146,19 @@ async function start() {
     } catch {
       /* bozuk kayıt: atla */
     }
+    if (rec.id === focusId && state.creatures.some((c) => c.id === focusId)) select(focusId);
     await sleep(260);
   }
   const focus = state.creatures.find((c) => c.id === focusId);
-  if (focus) {
-    banner(`İşte senin balığın: ${focus.name || theme.creatureById(focus.type)?.name || 'Canlın'}`);
-    focus.showNameUntil = Infinity;
-  }
+  if (focus) banner(`İşte senin balığın: ${focus.name || theme.creatureById(focus.type)?.name || 'Canlın'}`);
   setTimeout(() => $('hint').classList.add('fade'), 7000);
-  window.__memoriesDebug = { count: () => state.creatures.length };
 }
 
 // ---------- Etkileşim ----------
 
-let nowT = 0;
 canvas.addEventListener('pointerdown', (e) => {
   const c = theme.movement.creatureAt(state.creatures, e.clientX, e.clientY);
-  if (c) {
-    c.greet = 2;
-    if (Number.isFinite(c.showNameUntil)) c.showNameUntil = nowT + 4;
-  }
+  if (c) select(c.id);
 });
 
 $('namesBtn').addEventListener('click', () => {
@@ -135,20 +173,23 @@ let last = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
-  nowT = now / 1000;
+  const t = now / 1000;
   const w = world();
   const m = theme.movement;
-  state.scene.drawBack(ctx, nowT);
-  state.creatures.sort((a, b) => a.depth - b.depth);
-  for (const c of state.creatures) m.updateCreature(c, dt, w, nowT);
+  state.scene.drawBack(ctx, t);
+  // Seçili balık en önde çizilir
+  state.creatures.sort((a, b) => a.highlight - b.highlight || a.depth - b.depth);
+  for (const c of state.creatures) m.updateCreature(c, dt, w, t);
   for (let i = 0; i < state.creatures.length; i++)
     for (let j = i + 1; j < state.creatures.length; j++) m.separate(state.creatures[i], state.creatures[j], dt);
-  for (const c of state.creatures) m.drawCreature(ctx, c, nowT, w);
-  state.scene.drawFront(ctx, nowT, dt);
+  for (const c of state.creatures) m.drawCreature(ctx, c, t, w);
+  state.scene.drawFront(ctx, t, dt);
   requestAnimationFrame(frame);
 }
 
 window.addEventListener('resize', resize);
 resize();
 requestAnimationFrame(frame);
+// Testler için salt okunur erişim
+window.__memoriesDebug = { count: () => state.creatures.length, selected: () => state.selected };
 start();
