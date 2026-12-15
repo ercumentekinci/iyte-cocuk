@@ -20,7 +20,8 @@ Bu kılavuz, etkinliği ilk kez yürütecek olanlar için hazırlanmıştır. Ta
    olmalı ve bir QR kod görünmeli.
 2. Telefondan QR kodu okutun. Telefondaki durum "`Okyanusa bağlı`" olmalı; bilgisayardaki durum
    "`Telefon bağlı`" olarak değişir.
-3. Deneme için `Shift` + `D` ile birkaç demo canlı ekleyip hareketleri izleyin.
+3. Deneme için `Shift` + `D` ile birkaç demo canlı ekleyip hareketleri izleyin. Demo canlılar
+   kaydedilmez; sayfayı yenileyince kaybolmaları normaldir.
 
 Telefon "Bağlantı kurulamadı" diyorsa ağ, cihazların birbirini görmesini engelliyor olabilir
 (misafir ağlarında sık görülür). Bu durumda **Bölüm 5'teki yedek yolları** kullanın.
@@ -80,8 +81,10 @@ başlayarak çıkabilir ya da ekranı açık bırakabilirsiniz.
 
 ## 6. Gizlilik
 
-Fotoğraflar telefonda işlenir, hiçbir sunucuya gönderilmez. İsim alanı isteğe bağlıdır ve yalnızca
-ekranda birkaç saniye görünür. Etkinlik sonunda okyanus sayfasını yenilerseniz tüm canlılar silinir.
+Fotoğraflar telefonda işlenir, hiçbir sunucuya gönderilmez. İsim alanı isteğe bağlıdır. Canlıların
+isimleri ve çizimleri okyanus ekranındaki bilgisayarın tarayıcısına kaydedilir; sayfa yenilense de
+silinmez. Anılar dışa aktarılıp depoya eklendiğinde isimler ve çizimler anılar sayfasında **herkese
+açık** yayımlanır. Bu yüzden çocukların kendi adlarını istemeyin; yalnızca balığa isim verilir.
 
 ## 7. Etkinlikten sonra: anıları yayımlama
 
@@ -90,9 +93,13 @@ dosya olarak depoya eklenir.
 
 ### Etkinlikten önce: kartları hazırlayın
 
-1. `kart.html` sayfasını açın. Grup kodu olarak dört harf ya da rakam yazın (örn. `GUN1`).
-   Her grubun kodu farklı olsun.
-2. Kart üzerinde görünmesini istediğiniz yazıyı ve kart sayısını girin, **Yazdır** ile basın.
+1. `kart.html` sayfasını **GitHub Pages adresinden** açın. Bilgisayardaki yerel bir adresten açarsanız
+   sayfa kırmızı bir uyarı gösterir ve yazdırmaz; o kartlardaki QR evde çalışmazdı. Bu etkinliğin
+   hazır bağlantıları:
+   - 1. Grup (16 Aralık, turkuaz): https://ercumentekinci.github.io/iyte-cocuk/kart.html?code=GUN1&title=1.%20Grup%20%C2%B7%2016%20Aral%C4%B1k%202026&color=turkuaz
+   - 2. Grup (17 Aralık, mercan): https://ercumentekinci.github.io/iyte-cocuk/kart.html?code=GUN2&title=2.%20Grup%20%C2%B7%2017%20Aral%C4%B1k%202026&color=mercan
+2. Başka bir grup için dört harf ya da rakamlı bir kod (örn. `GUN3`), kart yazısı, kart sayısı ve renk
+   seçin. Her grubun kodu farklı olsun. **Yazdır** ile basın (yazıcı ayarlarında ölçek %100).
 3. Sayfada yazan etkinlik adresini not edin (`index.html#GUN1`). Etkinlik günü okyanus ekranını
    **bu adresle** açın; balıklar ancak o zaman bu karta kaydedilir.
 
@@ -101,14 +108,23 @@ dosya olarak depoya eklenir.
 Bu adresle açılan okyanus ekranı, eklenen her canlıyı bu bilgisayarın tarayıcısına kaydeder.
 Sayfa yenilense de aynı kodla açıldığında canlılar geri gelir. `⌫` ile çıkarılan canlının kaydı da silinir.
 
+Yeniledikten hemen sonra durum çubuğunda "**Kod hâlâ kullanımda, yeniden deneniyor…**" yazabilir:
+buluşma servisi eski sayfayı birkaç saniye daha hatırlar. Ekran kodu değiştirmez, kendiliğinden
+yeniden bağlanır. Yazı uzun sürerse okyanus ekranının başka bir sekmede açık kalıp kalmadığına bakın.
+
 ### Etkinlikten sonra: dışa aktarma
 
 1. Okyanus ekranında `H` ile paneli açın. "Kayıtlı anılar" bölümünde canlı sayısını kontrol edin ve
    grup adını yazın (örn. "15 Aralık grubu").
-2. **Anıları dışa aktar** düğmesine basın; `anilar-GUN1.json` dosyası iner.
-3. Depodaki `anilar` klasörüne bu dosyayı ekleyin: GitHub'da klasörü açın, **Add file → Upload files**
-   ile dosyayı seçin ve commit'leyin. Birkaç dakika sonra kartlardaki kod çalışır.
-4. Kontrol için telefondan bir kartın kodunu okutun.
+2. **Anıları dışa aktar** düğmesine basın; `GUN1.json` dosyası iner.
+3. Depodaki `anilar` klasörüne bu dosyayı **adını değiştirmeden** ekleyin: GitHub'da klasörü açın,
+   **Add file → Upload files** ile dosyayı seçin ve commit'leyin. Birkaç dakika sonra kartlardaki kod çalışır.
+4. Kontrol için telefondan bir kartın kodunu okutun. Alttaki şeritte balıkların küçük resimleri ve
+   isimleri görünmeli; birine dokununca o balık okyanusta büyüyüp parlar.
+
+Okyanus yanlışlıkla başka bir kodla açıldıysa (örneğin adresin sonundaki `#GUN1` unutulduysa) inen
+dosyanın adı farklı olur. Dosyanın adını kart koduna çevirip (`GUN1.json`) öyle yükleyin; anılar
+sayfası dosyayı adından bulur.
 
 Not: Anı dosyaları herkese açıktır. Yalnızca canlıların isimlerini kaydedin; çocukların adını
 istemeyin. Bir balığı yayımdan kaldırmak isterseniz dosyadaki ilgili kaydı silip depoyu güncellemeniz yeterlidir.
@@ -116,6 +132,7 @@ istemeyin. Bir balığı yayımdan kaldırmak isterseniz dosyadaki ilgili kaydı
 ## 8. Etkinlikten sonra ekran
 
 - `Shift` + `⌫` tuşuna iki kez basarak ekrandaki tüm canlıları temizleyin. Kayıtlar silinmez;
-  aynı kodla yeniden açtığınızda geri gelirler.
+  aynı kodla yeniden açtığınızda geri gelirler. Kayıtları kalıcı olarak silmek için `H` panelindeki
+  **Kayıtları sil** düğmesine iki kez basın (dışa aktarmadan önce yapmayın).
 - Yeni bir grup için yeni bir kod kullanın: paneldeki "değiştir" bağlantısından ya da adresin sonuna
   `#YENIKOD` ekleyerek.

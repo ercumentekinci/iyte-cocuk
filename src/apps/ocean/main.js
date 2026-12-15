@@ -7,7 +7,7 @@ import { findMarks, warp, extractCreature, readCode } from '../../core/vision.js
 import { fileToCanvas, readCanvas, cropToCanvas, svgToImage, makeCanvas, downloadBuffer } from '../../core/browser.js';
 import { renderPage } from '../../core/sheet.js';
 import { createAmbience } from '../../core/sound.js';
-import { saveCreature, deleteCreature, loadSession, clearSession, imageFromRecord, buildExport } from '../../core/store.js';
+import { saveCreature, deleteCreature, loadSession, clearSession, imageFromRecord, buildExport, exportFileName } from '../../core/store.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('ocean');
@@ -247,8 +247,9 @@ async function exportMemories() {
     return;
   }
   const payload = buildExport(state.session, $('groupTitle').value, rows);
-  downloadBuffer(JSON.stringify(payload), `anilar-${state.session}.json`, 'application/json');
-  toast(`anilar-${state.session}.json indirildi. Dosyayı depodaki anilar klasörüne ekleyin.`);
+  const file = exportFileName(state.session);
+  downloadBuffer(JSON.stringify(payload), file, 'application/json');
+  toast(`${file} indirildi. Adını değiştirmeden depodaki anilar klasörüne yükleyin.`);
 }
 
 function changeSessionCode() {

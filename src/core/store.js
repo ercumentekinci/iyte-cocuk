@@ -83,6 +83,11 @@ export function imageFromRecord(record) {
   });
 }
 
+/** İndirilen dosyanın adı: anılar sayfası anilar/GRUPKODU.json dosyasını arar, ad değiştirmeden yüklenir. */
+export function exportFileName(session) {
+  return `${session}.json`;
+}
+
 /** Okyanus ekranından indirilen dosyanın biçimi. */
 export function buildExport(session, title, rows) {
   return {

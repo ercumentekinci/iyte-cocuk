@@ -69,8 +69,8 @@ Ayrıntılı adımlar, ipuçları ve olası sorunların çözümleri için
 | `S` | QR kodunu yeniden göster |
 | `M` | Ses aç / kapat (varsayılan kapalı) |
 | `⌫` | Son eklenen canlıyı çıkar |
-| `Shift` + `⌫` (iki kez) | Tüm canlıları temizle |
-| `Shift` + `D` | Demo canlı ekle (telefon olmadan deneme) |
+| `Shift` + `⌫` (iki kez) | Ekranı temizle (kayıtlar silinmez) |
+| `Shift` + `D` | Demo canlı ekle (telefon olmadan deneme; kaydedilmez) |
 | Fare ile tıklama | Canlıyı selamla |
 | Dosya sürükleyip bırakma | Fotoğraf ya da işlenmiş görsel ekle (yedek yol) |
 
@@ -80,16 +80,23 @@ Etkinlik bittikten sonra çocuklar, kartlarındaki QR kodu okutarak grubun okyan
 açabilir ve kendi balıklarını ailesine gösterebilir. Bu bölüm de sunucu gerektirmez; grupların
 dosyaları depoda saklanır ve GitHub Pages üzerinden sunulur.
 
-1. **Etkinlik öncesi:** `kart.html` sayfasında grup kodunu (örn. `GUN1`) ve kart sayısını girin,
-   kartları yazdırın. Sayfa, etkinlik günü okyanus ekranını açmanız gereken adresi da verir
-   (`index.html#GUN1`). Her grubun kendi kodu olmalıdır.
+1. **Etkinlik öncesi:** Kartları **GitHub Pages adresinden** açılan `kart.html` sayfasından basın;
+   bilgisayardaki yerel bir adresten açılırsa sayfa uyarır ve yazdırmaz (QR evde çalışmazdı).
+   Hazır bağlantılar: [1. Grup – 16 Aralık](https://ercumentekinci.github.io/iyte-cocuk/kart.html?code=GUN1&title=1.%20Grup%20%C2%B7%2016%20Aral%C4%B1k%202026&color=turkuaz), [2. Grup – 17 Aralık](https://ercumentekinci.github.io/iyte-cocuk/kart.html?code=GUN2&title=2.%20Grup%20%C2%B7%2017%20Aral%C4%B1k%202026&color=mercan).
+   Sayfa, etkinlik günü okyanus ekranını açmanız gereken adresi de verir (`index.html#GUN1`).
+   Her grubun kendi kodu olmalıdır.
 2. **Etkinlikte:** Okyanus ekranına eklenen her canlı, ismi ve görseliyle bu bilgisayarın tarayıcısına
-   otomatik kaydedilir. Sayfa yenilense de aynı oturumun canlıları geri gelir.
+   otomatik kaydedilir. Sayfa yenilense de aynı kodla açıldığı için canlılar geri gelir. Kod o anda
+   "kullanımda" görünürse (az önce yenilenen sayfa ya da açık kalmış başka bir sekme) ekran kodu
+   değiştirmez, aynı kodla birkaç saniyede bir yeniden dener. Demo canlılar (`Shift` + `D`) kaydedilmez.
 3. **Etkinlik sonrası:** Kolaylaştırıcı panelini (`H`) açın, grup adını yazın ve **Anıları dışa aktar**
-   düğmesiyle `anilar-GUN1.json` dosyasını indirin. Dosyayı depodaki `anilar/` klasörüne ekleyin
-   (GitHub'da dosyayı sürükleyip commit'leyebilirsiniz). Birkaç dakika sonra kartlardaki kod çalışır.
+   düğmesiyle `GUN1.json` dosyasını indirin. Dosyayı **adını değiştirmeden** depodaki `anilar/`
+   klasörüne yükleyin (GitHub'da **Add file → Upload files**). Birkaç dakika sonra kartlardaki kod çalışır.
+   Okyanus yanlışlıkla başka bir kodla açıldıysa, inen dosyanın adını kart koduna çevirin (`GUN1.json`);
+   anılar sayfası dosyayı adından bulur.
 4. **Evde:** QR kodu `anilar.html#g=GUN1` adresini açar; grubun bütün balıkları isimleriyle birlikte
-   yüzer. Bu sayfa kamera ve bağlantı gerektirmez, her tarayıcıda çalışır.
+   yüzer. Alttaki şeritte her balığın küçük resmi ve ismi (isim yoksa türü) durur; çocuk kendi
+   çizimine dokununca balığı okyanusta büyür ve parlar. Bu sayfa kamera ve bağlantı gerektirmez.
 
 Grup dosyaları herkese açıktır; bu yüzden yalnızca canlıların isimlerini kaydedin, çocukların adını
 istemeyin. Bir balığı yayımdan kaldırmak için ilgili kaydı JSON dosyasından çıkarıp depoyu güncellemeniz
@@ -102,8 +109,10 @@ yeterlidir. Örnek: [anilar/ORNE.json](anilar/ORNE.json) → `anilar.html#g=ORNE
 - Cihazları birbirine bağlayan WebRTC bağlantısı yalnızca iki cihazın birbirini bulması için
   PeerJS'in ücretsiz genel buluşma servisini kullanır. Bu servis yalnızca bağlantı bilgisi
   görür; görüntüler doğrudan telefonla bilgisayar arasında, Wi-Fi üzerinden gider.
-- İsim alanı isteğe bağlıdır ve yalnızca okyanus ekranında birkaç saniye görünür; hiçbir yere
-  kaydedilmez.
+- İsim alanı isteğe bağlıdır. Canlıların isimleri ve çizimleri okyanus ekranındaki bilgisayarın
+  tarayıcısına kaydedilir. Kolaylaştırıcı anıları dışa aktarıp depoya eklediğinde bu isimler ve çizimler
+  anılar sayfasında **herkese açık** yayımlanır. Bu yüzden çocukların kendi adları istenmez; yalnızca
+  balığa isim verilir. Fotoğrafın kendisi hiçbir yere kaydedilmez.
 
 ## Nasıl çalışıyor? (teknik bakış)
 
@@ -188,21 +197,27 @@ derived from the page's own address, so nothing needs configuring.
 
 Photos are processed entirely on the phone; nothing is uploaded and the project has no server
 of its own. WebRTC peer discovery uses PeerJS's free public signaling service, which only sees
-connection metadata; images travel directly between the phone and the laptop.
+connection metadata; images travel directly between the phone and the laptop. Creature names and
+drawings are saved in the aquarium laptop's browser; once a facilitator exports them and adds the
+file to the repository they are **public** on the memories page. Never ask for children's names.
 
 ## Memories: children revisit their fish at home
 
 After the event, each group's creatures can be published as a static file in this repository so
 children can open the group's aquarium from a QR code on a keepsake card.
 
-1. **Before:** open `kart.html`, enter a 4-character group code (e.g. `GUN1`) and print the cards.
+1. **Before:** open `kart.html` **from the GitHub Pages address** (on a local address the page warns
+   and disables printing, because the QR code would not work at home), enter a 4-character group code
+   (e.g. `GUN1`) and print the cards. Presets: `kart.html?code=GUN1&title=…&count=15&color=turkuaz`.
    The page also shows the address to open on event day (`index.html#GUN1`).
 2. **During:** every creature added to the aquarium is saved automatically in the laptop's browser
-   and survives a page reload.
+   and survives a page reload. If the code is still "in use" (a page that was just reloaded, or another
+   open tab), the aquarium keeps the code and retries every few seconds. Demo creatures are not saved.
 3. **After:** in the facilitator panel (`H`), type the group title and press **Anıları dışa aktar**
-   (export); add the downloaded `anilar-GUN1.json` to the `anilar/` folder of the repository and commit.
-4. **At home:** the QR code opens `anilar.html#g=GUN1`, where the whole group swims with names.
-   No camera or connection is needed, so any browser works.
+   (export); upload the downloaded `GUN1.json` **without renaming it** to the `anilar/` folder and commit.
+   If the aquarium was opened with a different code, rename the file to the card's code.
+4. **At home:** the QR code opens `anilar.html#g=GUN1`, where the whole group swims with names. A strip
+   at the bottom shows each fish's picture and name; tapping one makes that fish grow and glow.
 
 Group files are public: record creature names only, never children's names. To remove a fish,
 delete its entry from the JSON file and update the repository.
