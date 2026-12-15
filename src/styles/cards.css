@@ -271,21 +271,25 @@ main {
   height: 100%;
 }
 
-.card .url {
-  margin-top: 1.5mm;
-  padding: 0 6mm;
-  font-size: 2.4mm;
-  color: #567;
-  word-break: break-all;
-}
-
 .card .footer {
   margin-top: auto;
   width: 100%;
-  padding: 2mm 0 3mm;
-  font-size: 2.8mm;
-  font-weight: 600;
-  color: var(--accent-dark);
+  padding: 2mm 4mm 4mm;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2.5mm;
+  font-size: 3.4mm;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #9a1020;
+}
+
+.card .footer .logo {
+  display: block;
+  flex: none;
+  width: 12mm;
+  height: 12mm;
 }
 
 .hidden {

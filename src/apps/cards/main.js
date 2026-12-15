@@ -38,8 +38,7 @@ function cardHtml(svg) {
     <div class="name-line"><span>Balığımın adı:</span><i></i></div>
     <p class="text">Balığın seni evde bekliyor! Telefonunun kamerasıyla kodu okut, grubunun okyanusu açılsın. Alttaki şeritte balığına dokun, o parlasın.</p>
     <div class="qr">${svg}</div>
-    <div class="url"></div>
-    <div class="footer">İYTE Çocuk Üniversitesi</div>`;
+    <div class="footer"><img class="logo" src="src/apps/cards/iyte-logo.png" alt="İYTE logosu"><span>İYTE ÇOCUK ÜNİVERSİTESİ</span></div>`;
 }
 
 function render() {
@@ -60,7 +59,6 @@ function render() {
   const color = $('color').value;
   const count = Math.max(1, Math.min(60, parseInt($('count').value, 10) || 1));
   const svg = qrSvg(memories);
-  const shortUrl = memories.replace(/^https?:\/\//, '');
   for (let i = 0; i < count; i++) {
     if (i % 4 === 0) {
       const page = document.createElement('section');
@@ -72,7 +70,6 @@ function render() {
     card.innerHTML = cardHtml(svg);
     card.querySelector('.group').textContent = title;
     card.querySelector('.group').classList.toggle('hidden', !title);
-    card.querySelector('.url').textContent = shortUrl;
     pages.lastElementChild.appendChild(card);
   }
 }
