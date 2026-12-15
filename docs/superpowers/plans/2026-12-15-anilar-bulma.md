@@ -41,13 +41,13 @@ sunucu ve Chrome üzerinden doğrulanıyor. Yayın GitHub Pages'ten (`main` / k�
 
 ---
 
-### Görev 0: Çalışma dalı
+### Task 0: Çalışma dalı
 
 - [ ] `git checkout -b anilar-tamamla`
 - [ ] Tasarım belgesini ve bu planı commit'le:
   `git add docs/superpowers && git commit -m "Anılar: tasarım ve uygulama planı"`
 
-### Görev 1: Okyanus ekranı — kodun sabit kalması ve uyarı metinleri
+### Task 1: Okyanus ekranı — kodun sabit kalması ve uyarı metinleri
 
 **Dosyalar:**
 - Değişecek: `src/apps/ocean/main.js` (`startHost` içindeki `onStatus`, `addDemo`, `addCreature`,
@@ -79,7 +79,7 @@ sunucu ve Chrome üzerinden doğrulanıyor. Yayın GitHub Pages'ten (`main` / k�
   - Temizlik: `H` panelindeki "Kayıtları sil" düğmesine iki kez basarak TST1 kayıtlarını sil.
 - [ ] **Adım 6: Commit.** `git commit -am "Okyanus: kod kullanımdaysa aynı kodla yeniden dene; demo ve temizleme uyarıları"`
 
-### Görev 2: Anı kartı — yeni tasarım, hazır grup bağlantıları ve adres koruması
+### Task 2: Anı kartı — yeni tasarım, hazır grup bağlantıları ve adres koruması
 
 **Dosyalar:**
 - Oluşturulacak: `src/apps/cards/links.js`, `tests/cards.test.mjs`
@@ -133,7 +133,7 @@ sunucu ve Chrome üzerinden doğrulanıyor. Yayın GitHub Pages'ten (`main` / k�
   yerel adreste bu beklenen sonuç ve korumanın neden gerektiğini gösteriyor.
 - [ ] **Adım 8: Commit.** `git add -A src/apps/cards src/styles/cards.css kart.html tests/cards.test.mjs && git commit -m "Anı kartı: yeni tasarım, grup ön ayarları, yerel adres koruması"`
 
-### Görev 3: Anılar sayfası — bulma şeridi ve vurgu
+### Task 3: Anılar sayfası — bulma şeridi ve vurgu
 
 **Dosyalar:**
 - Oluşturulacak: `src/apps/memories/strip.js`, `tests/memories.test.mjs`
@@ -178,7 +178,7 @@ sunucu ve Chrome üzerinden doğrulanıyor. Yayın GitHub Pages'ten (`main` / k�
   Aynı düğmeye tekrar basınca `null` dönmeli. Konsolda hata olmamalı. 7 saniye sonra ipucu kaybolmalı.
 - [ ] **Adım 8: Commit.** `git add -A anilar.html src/apps/memories src/styles/memories.css src/themes/ocean/movement.js tests/memories.test.mjs && git commit -m "Anılar sayfası: bulma şeridi ve seçili balığı vurgulama"`
 
-### Görev 4: Belgeler
+### Task 4: Belgeler
 
 **Dosyalar:** `README.md`, `docs/kolaylastirici-kilavuzu.md`, `docs/facilitator-guide.md`
 
@@ -194,7 +194,7 @@ sunucu ve Chrome üzerinden doğrulanıyor. Yayın GitHub Pages'ten (`main` / k�
   (`GUN1.json`) çevrileceği yazılacak. Evdeki şerit de anlatılacak.
 - [ ] **Commit:** `git commit -am "Belgeler: anılar gizliliği, kart basımı, yeni davranışlar"`
 
-### Görev 5: Etkinlik anlatım sayfası (yarın sabahki sunum için)
+### Task 5: Etkinlik anlatım sayfası (yarın sabahki sunum için)
 
 **Dosyalar:** `docs/etkinlik-anlatimi.html` oluşturulacak. Tek dosya olacak, dışarıdan hiçbir şey
 yüklemeyecek: CSS sayfanın içinde, QR'lar satır içi SVG, görseller küçültülüp JPEG base64 olarak gömülecek.
@@ -224,7 +224,7 @@ Ardından özel (yalnızca kullanıcıya açık) bir artifact olarak yayımlanac
   Anlatımı") ve bağlantıyı kullanıcıya ver. Commit:
   `git add docs/etkinlik-anlatimi.html && git commit -m "Etkinlik anlatım sayfası"`
 
-### Görev 6: Son doğrulama ve yayın
+### Task 6: Son doğrulama ve yayın
 
 - [ ] `npm test` çalıştır. Beklenen: bütün testler geçer (vision, cards, memories).
 - [ ] Görev 1, 2 ve 3'teki tarayıcı kontrollerini birlikte bir kez daha çalıştır.
