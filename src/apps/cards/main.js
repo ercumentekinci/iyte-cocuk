@@ -7,7 +7,7 @@ const $ = (id) => document.getElementById(id);
 const printable = canPrintCards(location.protocol, location.hostname);
 
 const FISH_SVG = `<svg class="fish" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 32c9-12 23-14 34-5l10-9v28l-10-9c-11 9-25 7-34-5z" fill="#ffd27a"/><circle cx="22" cy="29" r="3" fill="#072a45"/></svg>`;
-const WAVE_SVG = `<svg class="wave" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H100V3C88 8 75 0 62 4S38 8 25 3 8 0 0 4Z"/></svg>`;
+const WAVE_SVG = `<svg class="wave" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8V4C10 0 22 0 34 4S58 8 70 4 90 0 100 4V8Z"/></svg>`;
 
 function currentCode() {
   return $('code').value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
