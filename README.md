@@ -52,7 +52,8 @@ ayar gerektirmez.
 ### Etkinlik günü
 
 1. Bilgisayarda okyanus sayfasını açın ve **Başla** düğmesine basın (ekran tam ekran olur).
-2. Ekranda bir QR kod ve dört harfli bir oturum kodu görünür.
+2. Sol üstteki durum düğmesine basın: QR kod ve dört harfli oturum kodu açılır. Bu pencere kendiliğinden
+   açılmaz; telefon bağlanınca kendiliğinden kapanır, düğmeye yeniden basınca da kapanır.
 3. Telefondan QR kodu okutun (ya da `capture.html#KOD` adresini elle yazın), **Kamerayı Aç** düğmesine basın.
 4. Kağıdı masaya koyun. Telefon ekranındaki kılavuz "Hazır!" deyince büyük düğmeye basın.
 5. Çocuk isterse canlıya bir isim verir ve **Okyanusa Gönder** düğmesine kendisi basar.
@@ -66,8 +67,7 @@ Ayrıntılı adımlar, ipuçları ve olası sorunların çözümleri için
 |---|---|
 | `F` | Tam ekran aç / kapat |
 | `H` | Yardım panelini aç / kapat |
-| `S` | QR kodunu yeniden göster |
-| `M` | Ses aç / kapat (varsayılan kapalı) |
+| `S` | Telefon bağlama kodunu aç / kapat (sol üstteki durum düğmesi de aynısını yapar) |
 | `⌫` | Son eklenen canlıyı çıkar (kaydı da kalıcı olarak silinir) |
 | `Shift` + `⌫` (iki kez) | Ekranı temizle (kayıtlar silinmez) |
 | `Shift` + `D` | Demo canlı ekle (telefon olmadan deneme; kaydedilmez) |

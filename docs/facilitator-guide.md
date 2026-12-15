@@ -16,8 +16,10 @@ A ten-minute read for anyone running the workshop for the first time.
 
 ### Check the venue Wi-Fi (5 minutes)
 
-1. Open the aquarium page on the laptop and press **Başla** (Start). The status should read
-   "Telefon bekleniyor" (waiting for phone) and a QR code should be visible.
+1. Open the aquarium page on the laptop and press **Başla** (Start). The status button in the top
+   left should read "Telefon bekleniyor" (waiting for phone). Press it to open the QR code. So that
+   it never distracts children watching the screen, this window never opens by itself; it closes
+   itself once the phone connects, and pressing the button again (or `S`) also closes it.
 2. Scan the QR code with the phone. The phone should say "Okyanusa bağlı" (connected) and the
    laptop's status should change to "Telefon bağlı" (phone connected).
 3. Add a few demo creatures with `Shift` + `D` to preview the motion. Demo creatures are not
@@ -53,8 +55,8 @@ reaches the memories page. Use it only to undo a bad capture right away. To clea
 ## 3. Tips for autistic children
 
 - **Same order, same words.** Describe each step with the same wording as the on-screen text.
-- **Low sensory load.** Motion is slow and calm; sound is off by default. The ambient sound
-  (`M`) soothes some children and bothers others; decide for your group.
+- **Low sensory load.** Motion is slow and calm, and there is no sound or music. The phone
+  connection window only appears when you open it.
 - **A sense of control.** Let the child choose the movement style, whether to name the creature,
   and who presses the send button. Let them hold the phone if they want to.
 - **No failure.** The app never reports an error; guidance is neutral ("Move a little closer").

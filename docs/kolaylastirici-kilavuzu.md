@@ -16,8 +16,10 @@ Bu kılavuz, etkinliği ilk kez yürütecek olanlar için hazırlanmıştır. Ta
 
 ### Salonun Wi-Fi'ini kontrol edin (5 dakika)
 
-1. Bilgisayarda okyanus sayfasını açın, **Başla** düğmesine basın. Soldaki durum "`Telefon bekleniyor`"
-   olmalı ve bir QR kod görünmeli.
+1. Bilgisayarda okyanus sayfasını açın, **Başla** düğmesine basın. Sol üstteki durum düğmesinde
+   "`Telefon bekleniyor`" yazmalı. Düğmeye basınca QR kod açılır. Çocuklar ekranı izlerken dikkat
+   dağıtmasın diye bu pencere hiçbir zaman kendiliğinden açılmaz; telefon bağlanınca kendiliğinden
+   kapanır, düğmeye yeniden basınca (ya da `S` tuşuyla) da kapanır.
 2. Telefondan QR kodu okutun. Telefondaki durum "`Okyanusa bağlı`" olmalı; bilgisayardaki durum
    "`Telefon bağlı`" olarak değişir.
 3. Deneme için `Shift` + `D` ile birkaç demo canlı ekleyip hareketleri izleyin. Demo canlılar
@@ -53,9 +55,8 @@ giremez. Yalnızca hatalı bir çekimi hemen geri almak için kullanın. Ekranı
 
 - **Aynı sıra, aynı sözler.** Her çocuk aynı üç adımı aynı sırayla izler. Adımları telefondaki
   metinlerle aynı sözlerle anlatmak bekleniyi kolaylaştırır.
-- **Düşük duyusal yük.** Ekran yavaş ve sakindir; ses varsayılan olarak kapalıdır. `M` tuşuyla
-  açılan su altı ortam sesi bazı çocukları rahatlatır, bazılarını rahatsız edebilir; grup için
-  uygun olana göre ayarlayın.
+- **Düşük duyusal yük.** Ekran yavaş ve sakindir, ses ya da müzik yoktur. Telefon bağlama penceresi
+  yalnızca siz açtığınızda görünür.
 - **Kontrol hissi.** Çocuk, türünü nasıl seçeceğini ("Canlın nasıl yüzsün?"), isim verip vermeyeceğini
   ve gönderme düğmesine kimin basacağını seçebilir. Telefonu tutmak isteyen çocuk tutabilir;
   istemeyen için kolaylaştırıcı tutar.

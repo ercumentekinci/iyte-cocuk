@@ -6,7 +6,6 @@ import { createHost, randomCode, normalizeCode } from '../../core/net.js';
 import { findMarks, warp, extractCreature, readCode } from '../../core/vision.js';
 import { fileToCanvas, readCanvas, cropToCanvas, svgToImage, makeCanvas, downloadBuffer } from '../../core/browser.js';
 import { renderPage } from '../../core/sheet.js';
-import { createAmbience } from '../../core/sound.js';
 import { newestCreature } from './newest.js';
 import { saveCreature, deleteCreature, loadSession, clearSession, imageFromRecord, buildExport, exportFileName } from '../../core/store.js';
 
@@ -34,7 +33,6 @@ function recordFromCanvas(canvas) {
   const url = canvas.toDataURL('image/png');
   return { mime: 'image/png', data: url.split(',')[1] };
 }
-const sound = createAmbience();
 
 // ---------- Oturum ve bağlantı ----------
 
@@ -54,7 +52,14 @@ function setStatus(text, kind) {
   $('status').querySelector('.dot').className = 'dot' + (kind ? ' ' + kind : '');
 }
 
-function showQr(code) {
+// Telefon bağlama penceresi kendiliğinden açılmaz (çocuklar ekranı izlerken dikkat dağıtmasın):
+// kolaylaştırıcı sol üstteki durum düğmesiyle ya da S tuşuyla açıp kapatır.
+function setQrOpen(open) {
+  $('qr').classList.toggle('hidden', !open);
+  $('status').setAttribute('aria-expanded', String(open));
+}
+
+function renderQr(code) {
   const url = captureUrl(code);
   try {
     const qr = qrcode(0, 'M');
@@ -66,7 +71,6 @@ function showQr(code) {
   }
   $('sessionCode').textContent = code;
   $('sessionUrl').textContent = url.replace(/^https?:\/\//, '');
-  $('qr').classList.remove('hidden');
 }
 
 // Tek bir yeniden başlatma zamanlayıcısı: arka arkaya gelen hatalar (Wi-Fi kopunca önce 'network',
@@ -92,7 +96,7 @@ function startHost(code, retrying = false) {
       if (state.host !== host) return; // kapatılmış eski bağlantının olayları
       if (s === 'online') {
         setStatus('Telefon bekleniyor');
-        showQr(code);
+        renderQr(code);
       } else if (e && e.type === 'unavailable-id') {
         // Kod hâlâ kullanımda (az önce yenilenen sayfa ya da açık başka bir sekme). Kod asla
         // kendiliğinden değişmez: kayıtlar ve kartlar bu koda bağlıdır. Aynı kodla yeniden denenir.
@@ -105,14 +109,11 @@ function startHost(code, retrying = false) {
     },
     onPhone() {
       setStatus('Telefon bağlı', 'ok');
-      $('qr').classList.add('hidden');
+      setQrOpen(false);
       toast('Telefon bağlandı');
     },
     onPhoneLost() {
-      if (state.host && state.host.phoneCount === 0) {
-        setStatus('Telefon bekleniyor');
-        showQr(code);
-      }
+      if (state.host && state.host.phoneCount === 0) setStatus('Telefon bekleniyor');
     },
     onMessage(m, conn) {
       if (m.t === 'hello') {
@@ -165,7 +166,6 @@ function addCreature({ type, style, name, img, sprite, id, restored = false, sav
   const n = parseInt(c.id.slice(1), 10);
   if (n >= state.nextId) state.nextId = n + 1;
   state.creatures.push(c);
-  sound.bloop();
   if (demo) toast('Demo canlı eklendi (kaydedilmez)');
   else if (!restored) toast(`${c.name || info?.name || theme.labels.freeDrawing} ${theme.labels.joined}`);
   // Kalıcı kayıt: sayfa yenilense de canlı geri gelir, sonra anı olarak dışa aktarılabilir
@@ -295,11 +295,6 @@ function toggleFullscreen() {
   else document.documentElement.requestFullscreen().catch(() => {});
 }
 
-function toggleSound() {
-  const on = sound.toggle();
-  $('soundBtn').textContent = on ? '🔊' : '🔇';
-}
-
 window.addEventListener('keydown', (e) => {
   if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
   switch (e.key) {
@@ -313,11 +308,7 @@ window.addEventListener('keydown', (e) => {
       break;
     case 's':
     case 'S':
-      $('qr').classList.toggle('hidden');
-      break;
-    case 'm':
-    case 'M':
-      toggleSound();
+      setQrOpen($('qr').classList.contains('hidden'));
       break;
     case 'D':
       if (e.shiftKey) addDemo();
@@ -359,7 +350,6 @@ canvas.addEventListener('click', (e) => {
   if (c) {
     c.greet = 2;
     c.showNameUntil = performance.now() / 1000 + 4;
-    sound.bloop();
   }
 });
 
@@ -387,7 +377,7 @@ $('startBtn').addEventListener('click', () => {
   $('start').classList.add('hidden');
   toggleFullscreen();
 });
-$('soundBtn').addEventListener('click', toggleSound);
+$('status').addEventListener('click', () => setQrOpen($('qr').classList.contains('hidden')));
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) $('help').classList.add('hidden');
 });
